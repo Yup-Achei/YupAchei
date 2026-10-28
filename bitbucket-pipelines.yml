@@ -1,0 +1,34 @@
+
+image: mcr.microsoft.com/dotnet/sdk:10.0
+
+clone:
+  depth: full
+
+definitions:
+  caches:
+    sonar: ~/.sonar/cache
+
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Validate YupAchei
+          caches:
+            - sonar
+          script:
+            - apt-get update
+            - apt-get install -y --no-install-recommends default-jre nodejs npm
+            - dotnet tool install --global dotnet-sonarscanner
+            - export PATH="$PATH:/root/.dotnet/tools"
+            - dotnet sonarscanner begin /k:"yupachei_yupachei" /o:"yupachei" /d:sonar.token="$SONAR_TOKEN" /d:sonar.exclusions="frontend/**"
+            - dotnet restore backend/YupAchei.sln
+            - dotnet build backend/YupAchei.sln --configuration Release --no-restore
+            - dotnet test backend/tests/YupAchei.Domain.Tests/YupAchei.Domain.Tests.csproj --configuration Release --no-build
+            - dotnet test backend/tests/YupAchei.Application.Tests/YupAchei.Application.Tests.csproj --configuration Release --no-build
+            - dotnet test backend/tests/YupAchei.IntegrationTests/YupAchei.IntegrationTests.csproj --configuration Release --no-build
+            - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+            - cd frontend
+            - npm ci
+            - npm run lint
+            - npm test
+            - npm run build
