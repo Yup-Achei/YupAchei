@@ -17,7 +17,12 @@ pipelines:
             - sonar
           script:
             - apt-get update
-            - apt-get install -y --no-install-recommends default-jre nodejs npm
+            - apt-get install -y --no-install-recommends default-jre curl ca-certificates
+            - curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource_setup.sh
+            - bash /tmp/nodesource_setup.sh
+            - apt-get install -y --no-install-recommends nodejs
+            - node --version
+            - npm --version
             - dotnet tool install --global dotnet-sonarscanner
             - export PATH="$PATH:/root/.dotnet/tools"
             - dotnet sonarscanner begin /k:"yupachei_yupachei" /o:"yupachei" /d:sonar.token="$SONAR_TOKEN" /d:sonar.exclusions="frontend/**"
