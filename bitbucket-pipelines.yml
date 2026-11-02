@@ -1,0 +1,67 @@
+
+image: mcr.microsoft.com/dotnet/sdk:10.0
+
+clone:
+  depth: full
+
+definitions:
+  caches:
+    sonar: ~/.sonar/cache
+
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Build, test and analyze YupAchei
+          caches:
+            - sonar
+          script:
+            # 1. Instalar dependências do ambiente de CI
+            - apt-get update
+            - apt-get install -y --no-install-recommends default-jre curl ca-certificates
+
+            # 2. Usar Node.js 22, evitando o Node 18 da imagem base
+            - curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource_setup.sh
+            - bash /tmp/nodesource_setup.sh
+            - apt-get install -y --no-install-recommends nodejs
+            - node --version
+            - npm --version
+
+            # 3. Instalar SonarScanner for .NET
+            - dotnet tool install --global dotnet-sonarscanner
+            - export PATH="$PATH:/root/.dotnet/tools"
+
+            # 4. Iniciar análise SonarQube
+            # A cobertura OpenCover será gerada pelos testes abaixo.
+            # O Quality Gate reprovado fará a etapa falhar.
+            - dotnet sonarscanner begin /k:"yupachei_yupachei" /o:"yupachei" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" /d:sonar.qualitygate.wait=true /d:sonar.qualitygate.timeout=300
+
+            # 5. Restaurar e compilar a solução .NET 10
+            - dotnet restore backend/YupAchei.sln
+            - dotnet build backend/YupAchei.sln --configuration Release --no-restore
+
+            # 6. Testes do domínio com cobertura OpenCover
+            - dotnet test backend/tests/YupAchei.Domain.Tests/YupAchei.Domain.Tests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+            # 7. Testes da aplicação com cobertura OpenCover
+            - dotnet test backend/tests/YupAchei.Application.Tests/YupAchei.Application.Tests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+            # 8. Testes de integração com cobertura OpenCover
+            - dotnet test backend/tests/YupAchei.IntegrationTests/YupAchei.IntegrationTests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+            # 9. Frontend: dependências reproduzíveis pelo lockfile
+            - cd frontend
+            - npm ci
+
+            # O pacote nativo do Oxlint é instalado explicitamente
+            # para contornar a ausência do binding no ambiente anterior.
+            - npm install --no-save @oxlint/binding-linux-x64-gnu
+
+            # 10. Validar frontend
+            - npm run lint
+            - npm test
+            - npm run build
+
+            # 11. Finalizar a análise depois dos testes e builds
+            - cd ..
+            - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
