@@ -1,6 +1,38 @@
-@YupAchei.API_HostAddress = http://localhost:5244
+@YupAchei.API_HostAddress = http://localhost:5000
 
-GET {{YupAchei.API_HostAddress}}/weatherforecast/
+### 1. Health Check
+GET {{YupAchei.API_HostAddress}}/health
 Accept: application/json
 
-###
+### 2. Categorias (Todas)
+GET {{YupAchei.API_HostAddress}}/api/categories
+Accept: application/json
+
+### 3. Categorias (Filtro por Tipo)
+GET {{YupAchei.API_HostAddress}}/api/categories?type=local
+Accept: application/json
+
+### 4. Tags de Ambiente (VibeTags)
+GET {{YupAchei.API_HostAddress}}/api/tags
+Accept: application/json
+
+### 5. Estabelecimentos (Busca e Filtros)
+GET {{YupAchei.API_HostAddress}}/api/places?search=Madeira&minRating=4.5
+Accept: application/json
+
+### 6. Estabelecimentos (Por Slug)
+GET {{YupAchei.API_HostAddress}}/api/places/complexo-estrada-de-ferro-madeira-mamore
+Accept: application/json
+
+### 7. Eventos (Listagem Ativa)
+GET {{YupAchei.API_HostAddress}}/api/events?freeOnly=false
+Accept: application/json
+
+### 8. Yupy AI - Recomendações Inteligentes
+POST {{YupAchei.API_HostAddress}}/api/recommendations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "intent": "Quero um lugar histórico e agradável para passear ao ar livre com a família no fim de tarde"
+}
