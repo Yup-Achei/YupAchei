@@ -1,6 +1,6 @@
 # Diretrizes para o Frontend (React + TypeScript / Vite)
 
-Este documento complementa o [AGENTS.md](../AGENTS.md) da raiz com diretrizes específicas para o frontend do **YupAchei**.
+Este documento complementa o [AGENTS.md](../AGENTS.md) da raiz com diretrizes específicas para o frontend do **YupAchei** e serve como guia direto para o **Cursor** e demais agentes.
 
 ---
 
@@ -8,43 +8,54 @@ Este documento complementa o [AGENTS.md](../AGENTS.md) da raiz com diretrizes es
 
 A estrutura modular em `frontend/src/` organiza a aplicação de forma desacoplada:
 
-- `src/app/`: Configurações globais da aplicação (provedores de contexto, roteador, estado global).
-- `src/pages/`: Uma tela por rota. Compõe as features quando a tela reúne mais de um assunto.
-- `src/features/`: Módulos de domínio funcional da aplicação. Cada feature pode conter seus próprios componentes, hooks e tipos específicos.
-- `src/components/`: Componentes reutilizáveis compartilhados e genéricos (botões, modais, layouts, inputs).
-- `src/mocks/`: JSON de exemplo de categorias, locais e eventos, enquanto a tela ainda não chama a API.
-- `src/services/`: Clientes e funções de comunicação HTTP com o backend YupAchei.API, centralizando URLs e tratamento base de requisições.
-- `src/hooks/`: Hooks customizados utilitários compartilhados.
-- `src/types/`: Definições globais de tipos e contratos de dados sincronizados com a API backend.
+- `src/app/`: Configurações globais da aplicação (`router.tsx` e `routes.tsx`).
+- `src/pages/`: Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `SearchPage`).
+- `src/features/`: Módulos de domínio funcional (`categories`, `cities`, `events`, `places`, `tags`), com seus próprios componentes (`PlaceCard.tsx`), ícones (`categoryIcons.ts`) e regras (`openingStatus.ts`).
+- `src/components/layout/`: Casca compartilhada (`AppLayout.tsx` e dropdown customizado `CitySelect.tsx`).
+- `src/hooks/`: Hooks utilitários compartilhados (`useDocumentTitle.ts` e `useInfiniteList.ts`).
+- `src/mocks/`: JSONs de categorias, locais, eventos e tags sincronizados com o Confluence.
+- `src/services/` e `src/types/`: Clientes HTTP e contratos de dados para o backend `.NET 10`.
 
-O estilo usa Tailwind CSS 4, com tokens de marca em `src/index.css`. O alias `@/` aponta para `src/`.
-
----
-
-## 2. Padrões de TypeScript e Tipagem Estrita
-
-1. **Strict Mode Obrigatório:** O compilador está configurado em modo estrito (`strict: true`).
-2. **Proibição de `any` implícito ou explícito:** Utilize tipos específicos, `unknown` (com type narrowing defensivo) ou tipos genéricos adequados.
-3. **Tipagem de Respostas de API:** Todas as chamadas em `services/` devem tipar explicitamente os retornos com base nos contratos em `types/`.
-4. **Props de Componentes:** Declare explicitamente interfaces para props de componentes (`interface ComponentProps { ... }`).
-5. **Tratamento de Erros:** Não ignore falhas de rede ou respostas com status de erro. Encapsule erros em estruturas amigáveis para a interface do usuário.
+O estilo usa **Tailwind CSS 4** com tokens de marca e regras tipográficas em `src/index.css`. O alias `@/` aponta para `src/`.
 
 ---
 
-## 3. Qualidade e Comandos de Validação
+## 2. Padrão Visual do Template (`template.png`) — Regras Obrigatórias
 
-Antes de concluir qualquer alteração no frontend:
+Ao criar ou editar qualquer tela, mantenha fidelidade estrita ao padrão já estabelecido na Home e no `AppLayout`:
+
+1. **Tipografia (`Plus Jakarta Sans Variable`):**
+   - Já importada localmente em `src/index.css` via `@fontsource-variable/plus-jakarta-sans`.
+   - `h1`, `h2` e `h3` possuem `letter-spacing` negativo automático no `@layer base` (`-0.03em` para `h1`, `-0.025em` para `h2`/`h3`).
+   - Rótulos de navegação, botões e filtros usam `font-semibold` (inativos) e `font-bold` (ativos).
+2. **Identidade & Cores:**
+   - Marca: `text-brand` / `bg-brand` (`#863bff`), `hover:bg-brand-hover` (`#722fe0`), `bg-brand-light` (`#f3ebff`).
+   - Logo: Ícone SVG com degradê `#9d4edd` → `#7209b7` e pin branco vazado (`fillRule="evenodd"`), separado do texto por `gap-1` (`4px`), onde `"Yup"` é `#1e1b4b` e `"Achei"` é `text-brand`.
+   - Favicon: `public/favicon.svg` usa o ícone oficial do pin da marca.
+3. **Cabeçalho & Navegação Responsiva (`AppLayout.tsx`):**
+   - Controles do topo (`CitySelect` e botão `Buscar`) possuem altura idêntica **`h-8` (`32px` / `size-8`)**.
+   - **Mobile (`< 768px`):** Barra fixa inferior (`md:hidden`) com `Início` (`/`), `Eventos` (`/eventos`), `Favoritos` e `Perfil`.
+   - **Desktop (`>= 768px`):** Barra inferior oculta e navegação renderizada no cabeçalho (`hidden md:flex`).
+4. **Ícone de Favoritos Unificado:**
+   - Sempre usar o ícone **`Heart`** (`lucide-react`) tanto na barra de navegação quanto nos botões de salvar dentro dos cards e páginas de detalhe (nunca misturar com `Bookmark`).
+5. **Carrosséis Horizontais:**
+   - Usar a classe `.scroll-brand` (definida em `src/index.css`) com `pb-4` para exibir a barra de scroll fina e arredondada nas cores da marca, e largura fixa nos itens (`w-[108px] shrink-0`) para não truncar rótulos.
+6. **Título da Página & Paginação em Feed:**
+   - Toda página deve chamar `useDocumentTitle('Nome da Página')` (`src/hooks/useDocumentTitle.ts`).
+   - Listagens longas em estilo feed devem usar `useInfiniteList(items, pageSize)` (`src/hooks/useInfiniteList.ts`).
+
+Consulte [docs/architecture/frontend.md](../docs/architecture/frontend.md) para o detalhamento completo de cada componente e o roteiro das próximas telas (`PlaceDetailPage`, `SearchPage` e `EventsPage`).
+
+---
+
+## 3. Padrões de TypeScript e Qualidade
+
+1. **Strict Mode Obrigatório:** `strict: true`, zero `any`.
+2. **Node no WSL:** Usar Node 20+ / 24 (`~/.nvm/versions/node/v24.16.0/bin`) para rodar Vite 8 / Vitest 4.
+3. **Comandos de Validação Obrigatórios:**
 
 ```bash
-# Validação de tipos e compilação
-npm run build
-
-# Validação com linter
-npm run lint
-
-# Testes unitários (Vitest e Testing Library)
-npm test
+npm run build   # Typecheck (tsc -b) + build Vite
+npm run lint    # oxlint (0 warnings, 0 errors)
+npm test        # Suíte Vitest + Testing Library
 ```
-
-Consulte [docs/architecture/frontend.md](../docs/architecture/frontend.md) para detalhes arquiteturais completos.
-
