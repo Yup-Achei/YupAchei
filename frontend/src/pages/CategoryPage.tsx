@@ -4,6 +4,7 @@ import { listCategories } from '@/features/categories/categories'
 import { listEventsByCategory } from '@/features/events/events'
 import { listNeighborhoods, listPlacesByCategory } from '@/features/places/places'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function CategoryPage() {
   const { slug = '' } = useParams()
@@ -11,6 +12,8 @@ export function CategoryPage() {
   const bairro = searchParams.get('bairro') ?? ''
   const data = searchParams.get('data') ?? ''
   const category = listCategories('local').find((item) => item.id === slug)
+
+  useDocumentTitle(category?.nome ?? 'Categoria não encontrada')
 
   if (!category) {
     return <h1>Categoria não encontrada</h1>
