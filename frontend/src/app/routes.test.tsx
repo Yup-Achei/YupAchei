@@ -40,6 +40,12 @@ describe('rotas', () => {
     expect(screen.getByRole('heading', { name: 'Evento 1' })).toBeInTheDocument()
   })
 
+  it('deve abrir a página de eventos', () => {
+    renderRoute('/eventos')
+
+    expect(screen.getByRole('heading', { name: 'Eventos' })).toBeInTheDocument()
+  })
+
   it('deve abrir a página de busca', () => {
     renderRoute('/busca')
 
