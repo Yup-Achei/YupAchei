@@ -1,11 +1,27 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { HomePage } from '@/pages/HomePage'
 import { listPlaces } from '@/features/places/places'
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('HomePage', () => {
+  it('define o título da página inicial', () => {
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    expect(document.title).toBe(
+      'YupAchei | Lugares e eventos em Porto Velho',
+    )
+  })
+
   it('lista as categorias de local', () => {
     render(
       <MemoryRouter>
@@ -49,5 +65,61 @@ describe('HomePage', () => {
     expect(
       screen.queryByRole('link', { name: 'Mercado Central de Porto Velho' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('pagina os locais em lotes de 6 conforme o usuário rola o feed', () => {
+    let observerCallback: IntersectionObserverCallback | null = null
+
+    class MockIntersectionObserver {
+      constructor(callback: IntersectionObserverCallback) {
+        observerCallback = callback
+      }
+      observe = vi.fn()
+      disconnect = vi.fn()
+      unobserve = vi.fn()
+      takeRecords = vi.fn(() => [])
+      root = null
+      rootMargin = ''
+      thresholds = []
+    }
+
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
+
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    const countRenderedPlaces = () =>
+      screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('href')?.startsWith('/local/')).length
+
+    expect(countRenderedPlaces()).toBe(6)
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Carregando mais locais...',
+    )
+
+    act(() => {
+      observerCallback?.(
+        [{ isIntersecting: true } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      )
+    })
+
+    expect(countRenderedPlaces()).toBe(12)
+
+    act(() => {
+      observerCallback?.(
+        [{ isIntersecting: true } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      )
+    })
+
+    expect(countRenderedPlaces()).toBe(listPlaces().length)
+    expect(
+      screen.getByText('Você viu todos os locais de Porto Velho.'),
+    ).toBeInTheDocument()
   })
 })
