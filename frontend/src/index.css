@@ -1,11 +1,38 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
 
 /* Tokens da marca. Cada --color-* vira utilitário: bg-brand, text-brand-light, etc. */
 @theme {
   --color-brand: #863bff;
   --color-brand-hover: #722fe0;
   --color-brand-light: #f3ebff;
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer utilities {
+  /* Barra de rolagem horizontal visível, fina e arredondada, na cor da marca (padrão do template) */
+  .scroll-brand {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-brand) var(--color-brand-light);
+  }
+
+  .scroll-brand::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .scroll-brand::-webkit-scrollbar-track {
+    background: var(--color-brand-light);
+    border-radius: 9999px;
+  }
+
+  .scroll-brand::-webkit-scrollbar-thumb {
+    background: var(--color-brand);
+    border-radius: 9999px;
+  }
+
+  .scroll-brand::-webkit-scrollbar-thumb:hover {
+    background: var(--color-brand-hover);
+  }
 }
 
 @layer base {
@@ -20,6 +47,17 @@
     background-color: #fff;
     color: #111827;
     font-family: var(--font-sans);
+  }
+
+  /* Títulos com tracking fechado, como no template.png. Corpo de texto mantém o padrão. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+  }
+
+  h1 {
+    letter-spacing: -0.03em;
   }
 
   ::selection {
