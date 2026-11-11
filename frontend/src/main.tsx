@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 
 import { router } from '@/app/router'
+import { registerServiceWorker } from '@/pwa/registerServiceWorker'
 import './index.css'
+
+registerServiceWorker()
 
 
 createRoot(document.getElementById('root')!).render(

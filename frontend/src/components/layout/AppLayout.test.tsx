@@ -39,4 +39,16 @@ describe('layout', () => {
       expect(within(desktopNav).getByText(label)).toBeInTheDocument()
     }
   })
+
+  it('alinha o conteúdo com a largura do menu superior', () => {
+    renderAt('/')
+
+    const headerInner = screen.getByRole('banner').firstElementChild
+    const main = screen.getByRole('main')
+    const content = main.firstElementChild
+
+    expect(headerInner).toHaveClass('max-w-4xl')
+    expect(content).toHaveClass('max-w-4xl')
+    expect(main).not.toHaveClass('max-w-4xl')
+  })
 })

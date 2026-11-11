@@ -128,9 +128,11 @@ export function AppLayout() {
         </div>
       </header>
 
-      {/* Conteúdo Principal */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 md:pb-12">
-        <Outlet />
+      {/* Conteúdo Principal: o padding fica fora do max-w, igual ao cabeçalho */}
+      <main className="w-full flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 md:pb-12">
+        <div className="mx-auto w-full max-w-4xl">
+          <Outlet />
+        </div>
       </main>
 
       {/* Barra de Navegação Inferior (BottomNav): somente mobile / telas pequenas */}
