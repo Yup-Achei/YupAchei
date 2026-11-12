@@ -109,21 +109,110 @@ export function findEvent(id: string, now = new Date()): Event | null {
   return listEvents(now).find((event) => event.id === id) ?? null
 }
 
+export interface EventLocationInfo {
+  nome: string
+  bairro: string | null
+}
+
+export interface EventCategoryFilters {
+  date?: string
+  bairro?: string
+}
+
+export function getEventLocationInfo(event: Event): EventLocationInfo {
+  if (event.localId !== null) {
+    const place = places.find((item) => item.id === event.localId)
+    if (place) {
+      return {
+        nome: place.nome,
+        bairro: place.endereco.bairro,
+      }
+    }
+  }
+
+  return {
+    nome: event.localLivre?.nome ?? 'Local a confirmar',
+    bairro: event.localLivre?.bairro ?? null,
+  }
+}
+
+export function listEventNeighborhoods(
+  categoriaId: string,
+  now = new Date(),
+): string[] {
+  const names = listEvents(now)
+    .filter((event) => event.categoriaId === categoriaId)
+    .map((event) => getEventLocationInfo(event).bairro)
+    .filter((bairro): bairro is string => bairro !== null)
+
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
+
 function dayKey(iso: string): string {
   return iso.slice(0, 10)
 }
 
+const portoVelhoDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Porto_Velho',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+function portoVelhoDayKey(date: Date): string {
+  return portoVelhoDateFormatter.format(date)
+}
+
+function addDaysToDayKey(key: string, days: number): string {
+  const utc = new Date(`${key}T12:00:00Z`)
+  utc.setUTCDate(utc.getUTCDate() + days)
+  return utc.toISOString().slice(0, 10)
+}
+
+function getDateRange(dateFilter: string, now: Date): { start: string; end: string } {
+  const todayKey = portoVelhoDayKey(now)
+
+  if (dateFilter === 'hoje') {
+    return { start: todayKey, end: todayKey }
+  }
+
+  if (dateFilter === 'fim-de-semana') {
+    const weekday = new Date(`${todayKey}T12:00:00Z`).getUTCDay()
+    const satOffset = weekday === 0 ? -1 : 6 - weekday
+    const sunOffset = weekday === 0 ? 0 : 7 - weekday
+    return {
+      start: addDaysToDayKey(todayKey, satOffset),
+      end: addDaysToDayKey(todayKey, sunOffset),
+    }
+  }
+
+  return { start: dateFilter, end: dateFilter }
+}
 
 export function listEventsByCategory(
   categoriaId: string,
-  date?: string,
+  dateOrFilters?: string | EventCategoryFilters,
   now = new Date(),
 ): readonly Event[] {
-  const inCategory = listEvents(now).filter((event) => event.categoriaId === categoriaId)
-  if (!date) {
-    return inCategory
+  const filters: EventCategoryFilters =
+    typeof dateOrFilters === 'string'
+      ? { date: dateOrFilters }
+      : (dateOrFilters ?? {})
+
+  let results = listEvents(now).filter((event) => event.categoriaId === categoriaId)
+
+  if (filters.bairro) {
+    results = results.filter(
+      (event) => getEventLocationInfo(event).bairro === filters.bairro,
+    )
   }
-  return inCategory.filter(
-    (event) => dayKey(event.inicio) <= date && date <= dayKey(event.fim),
-  )
+
+  if (filters.date) {
+    const { start, end } = getDateRange(filters.date, now)
+    results = results.filter(
+      (event) => dayKey(event.inicio) <= end && start <= dayKey(event.fim),
+    )
+  }
+
+  return results
 }
