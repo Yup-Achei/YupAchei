@@ -1,6 +1,4 @@
-@YupAchei.API_HostAddress = http://localhost:5244
-
-### 0. Documentação (abrir no navegador): {{YupAchei.API_HostAddress}}/swagger
+@YupAchei.API_HostAddress = http://localhost:5000
 
 ### 1. Health Check
 GET {{YupAchei.API_HostAddress}}/health
