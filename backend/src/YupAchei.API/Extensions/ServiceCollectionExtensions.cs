@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using YupAchei.Application.Interfaces;
 using YupAchei.Application.Services;
 using YupAchei.Domain.Repositories;
@@ -8,6 +9,29 @@ namespace YupAchei.API.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    public const string FrontendCorsPolicy = "FrontendPolicy";
+    private const string AllowedOriginsConfigKey = "Cors:AllowedOrigins";
+
+    /// <summary>
+    /// Registra a política CORS do frontend com as origens lidas de <c>Cors:AllowedOrigins</c>.
+    /// A leitura acontece ao resolver as opções, então valores de ambiente/variáveis de ambiente
+    /// (ex.: <c>Cors__AllowedOrigins__0</c>) são respeitados sem recompilar.
+    /// </summary>
+    public static IServiceCollection AddFrontendCors(this IServiceCollection services)
+    {
+        services.AddCors();
+        services.AddOptions<CorsOptions>()
+            .Configure<IConfiguration>((options, configuration) =>
+            {
+                var allowedOrigins = configuration.GetSection(AllowedOriginsConfigKey).Get<string[]>() ?? [];
+                options.AddPolicy(FrontendCorsPolicy, policy =>
+                    policy.WithOrigins(allowedOrigins)
+                          .AllowAnyHeader()
+                          .AllowAnyMethod());
+            });
+        return services;
+    }
+
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         services.AddScoped<ICatalogService, CatalogService>();
