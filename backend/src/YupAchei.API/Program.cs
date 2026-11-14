@@ -25,18 +25,8 @@ builder.Services.AddOutputCache(options =>
               .SetVaryByQuery("search", "category", "region", "neighborhood", "tags", "openNow", "minRating", "freeOnly", "type"));
 });
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("FrontendPolicy", policy =>
-    {
-        policy.WithOrigins(
-                "http://localhost:5173",
-                "http://localhost:3000",
-                "http://127.0.0.1:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
+// CORS do frontend: origens configuradas em Cors:AllowedOrigins (appsettings / variáveis de ambiente)
+builder.Services.AddFrontendCors();
 
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices();
@@ -65,12 +55,19 @@ app.UseExceptionHandler(exceptionApp =>
     });
 });
 
+// Documentação da API exposta somente em Development:
+// /openapi/v1.json (documento nativo do .NET) e /swagger (Swagger UI lendo esse documento)
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "YupAchei API v1");
+        options.DocumentTitle = "YupAchei API";
+    });
 }
 
-app.UseCors("FrontendPolicy");
+app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
 app.UseOutputCache();
 
 // Mapeamento automático dos API Controllers arquiteturais
