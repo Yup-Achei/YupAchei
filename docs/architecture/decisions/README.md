@@ -19,4 +19,5 @@ Toda decisão arquitetural significativa que altere padrões, tecnologias ou lim
 ## Decisões Atuais
 
 - **0001-adocao-clean-architecture-dotnet-react:** Adotada a Clean Architecture para o backend .NET 10 e arquitetura modular em React + TypeScript para o frontend, mantendo independência de implantação.
+- **[0003-rf06-autenticacao-no-mvp](0003-rf06-autenticacao-no-mvp.md):** O RF06 entra no MVP. Visitantes sem login apenas visualizam; favoritar e avaliar exigem login (KAN-28).
 

@@ -38,9 +38,9 @@ Este documento consolida o estado técnico e as premissas confirmadas do projeto
   - **RF03 — Curadoria de Parceiros e Influenciadores:** Depoimentos assinados (`PartnerReview`) em destaque nos cards dos lugares (avatar, nome, rede social, nota/selo e comentário curto).
   - **RF04 — Busca e Filtros Determinísticos:** Filtros por categoria, região urbana/bairro, etiquetas de ambiente (`VibeTag`), disponibilidade no momento (`Aberto agora`) e nota mínima (`4.5+`).
   - **RF05 — Recomendações Inteligentes (Yupy AI):** Intenção em texto livre retornando de 3 a 5 sugestões contextualizadas do catálogo ativo.
-  - **RF06 — Autenticação e Interação do Usuário:** Login para usuários avaliarem estabelecimentos (`UserReview`) e gerenciarem lugares salvos (`SavedPlace`), mantendo toda a leitura pública sem fricção.
+  - **RF06 — Autenticação e Interação do Usuário (incluído no MVP, ver [ADR 0003](docs/architecture/decisions/0003-rf06-autenticacao-no-mvp.md)):** Dois modos de acesso. O **visitante** (sem login) apenas visualiza catálogo, eventos, busca e filtros. O **usuário autenticado** (`User`) também executa ações: favoritar lugares (`SavedPlaceIds`) e avaliar estabelecimentos (`UserReview`). Toda ação exige login; não há favoritos salvos apenas no dispositivo.
 - **Requisitos Não-Funcionais Confirmados:**
-  - **RNF01 — Leitura Pública Zero Friction:** Todos os endpoints de consulta do catálogo, eventos e busca são 100% públicos; autenticação é exigida apenas para ações do usuário (avaliar, salvar na conta).
+  - **RNF01 — Leitura Pública Zero Friction:** Todos os endpoints de consulta do catálogo, eventos e busca são 100% públicos; autenticação é exigida apenas para ações do usuário (favoritar, avaliar).
   - **RNF02 — Desempenho e Latência:** Listagens públicas com tempo de resposta < 200ms via cache em memória/HTTP.
   - **RNF03 — Resiliência do Recomendador (Fallback):** Em caso de falha/timeout/cota da LLM, retornar recomendações determinísticas baseadas em popularidade/curadoria.
   - **RNF04 — Otimização de Mídia:** URLs apontando para CDNs otimizadas / WebP.

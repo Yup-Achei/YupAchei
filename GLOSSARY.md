@@ -57,7 +57,7 @@ Nota (`Rating` de 1 a 5 estrelas) e comentário opcional (`Comment`) registrados
 _Avoid_: AvaliacaoUser, PartnerReview, Feedback
 
 **User**:
-Pessoa autenticada na plataforma que pode avaliar `Place`s e gerenciar seus lugares favoritos (`SavedPlaceIds`). Visitantes não autenticados consomem todo o catálogo público sem restrição.
+Pessoa autenticada na plataforma que pode avaliar `Place`s e gerenciar seus lugares favoritos (`SavedPlaceIds`). Visitantes não autenticados consomem todo o catálogo público sem restrição, apenas em modo de visualização: favoritar e avaliar exigem login (ADR 0003).
 _Avoid_: Usuario, Customer, Client, Member, Guest
 
 ### Recomendação
