@@ -7,13 +7,73 @@ import {
   getCategoryStyle,
 } from '@/features/categories/categoryIcons'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
-import { listPlaces } from '@/features/places/places'
+import { listPlaces, type Place } from '@/features/places/places'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
 import heroImage from '@/assets/hero-restaurante.jpg'
+import {
+  HorizontalScrollItem,
+  HorizontalScrollSection,
+} from '@/pages/home/HorizontalScrollSection'
 
 /** Locais por página do feed (múltiplo de 6 para fechar as grades de 1, 2 e 3 colunas). */
 const PLACES_PAGE_SIZE = 6
+
+const FEATURED_LIMIT = 4
+const TOP_RATED_LIMIT = 6
+const THEMED_LIMIT = 6
+
+/** Categorias e tags de vida noturna (não há categoria "festas" para locais nos mocks). */
+const NIGHTLIFE_CATEGORY_IDS = ['bares']
+const NIGHTLIFE_TAG_IDS = ['musica-ao-vivo']
+/** Lazer ao ar livre: passeios e esportes com a tag "ar-livre". */
+const OUTDOOR_CATEGORY_IDS = ['passeios', 'esportes']
+const OUTDOOR_TAG_ID = 'ar-livre'
+
+/** Ordena por nota média e, no empate, por número de avaliações. */
+function byRatingDesc(a: Place, b: Place) {
+  return (
+    b.avaliacao.media - a.avaliacao.media || b.avaliacao.total - a.avaliacao.total
+  )
+}
+
+/**
+ * Indicações editoriais: locais patrocinados; sem patrocinados nos mocks,
+ * usa os mais bem avaliados como curadoria.
+ */
+function selectFeatured(places: readonly Place[]) {
+  const sponsored = places.filter((place) => place.patrocinado)
+  const pool = sponsored.length > 0 ? sponsored : places.filter((p) => p.avaliacao.total > 0)
+  return [...pool].sort(byRatingDesc).slice(0, FEATURED_LIMIT)
+}
+
+function selectTopRated(places: readonly Place[], excludeIds: Set<string>) {
+  return places
+    .filter((place) => place.avaliacao.total > 0 && !excludeIds.has(place.id))
+    .sort(byRatingDesc)
+    .slice(0, TOP_RATED_LIMIT)
+}
+
+function selectNightlife(places: readonly Place[]) {
+  return places
+    .filter(
+      (place) =>
+        NIGHTLIFE_CATEGORY_IDS.includes(place.categoriaId) ||
+        place.tags.some((tag) => NIGHTLIFE_TAG_IDS.includes(tag)),
+    )
+    .slice(0, THEMED_LIMIT)
+}
+
+function selectOutdoor(places: readonly Place[]) {
+  return places
+    .filter(
+      (place) =>
+        OUTDOOR_CATEGORY_IDS.includes(place.categoriaId) &&
+        place.tags.includes(OUTDOOR_TAG_ID),
+    )
+    .sort(byRatingDesc)
+    .slice(0, THEMED_LIMIT)
+}
 
 export function HomePage() {
   useDocumentTitle()
@@ -25,6 +85,11 @@ export function HomePage() {
     hasMore,
     sentinelRef,
   } = useInfiniteList(places, PLACES_PAGE_SIZE)
+
+  const featured = selectFeatured(places)
+  const topRated = selectTopRated(places, new Set(featured.map((place) => place.id)))
+  const nightlife = selectNightlife(places)
+  const outdoor = selectOutdoor(places)
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -116,8 +181,63 @@ export function HomePage() {
         </div>
       </section>
 
+      {featured.length > 0 && (
+        <HorizontalScrollSection
+          title="Indicações do Yup Achei"
+          linkTo="/busca"
+          columns={4}
+        >
+          {featured.map((place) => (
+            <HorizontalScrollItem key={place.id} badge="⭐ Yup indica">
+              <PlaceCard place={place} />
+            </HorizontalScrollItem>
+          ))}
+        </HorizontalScrollSection>
+      )}
+
+      {topRated.length > 0 && (
+        <HorizontalScrollSection title="Melhores avaliados" linkTo="/busca">
+          {topRated.map((place) => (
+            <HorizontalScrollItem
+              key={place.id}
+              badge={`⭐ ${place.avaliacao.media.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}`}
+            >
+              <PlaceCard place={place} />
+            </HorizontalScrollItem>
+          ))}
+        </HorizontalScrollSection>
+      )}
+
+      {nightlife.length > 0 && (
+        <HorizontalScrollSection
+          title="Baladas e Festas"
+          linkTo={`/categoria/${NIGHTLIFE_CATEGORY_IDS[0]}`}
+          linkLabel="Ver todos"
+        >
+          {nightlife.map((place) => (
+            <HorizontalScrollItem key={place.id}>
+              <PlaceCard place={place} />
+            </HorizontalScrollItem>
+          ))}
+        </HorizontalScrollSection>
+      )}
+
+      {outdoor.length > 0 && (
+        <HorizontalScrollSection
+          title="Passeios ao ar livre"
+          linkTo={`/categoria/${OUTDOOR_CATEGORY_IDS[0]}`}
+          linkLabel="Ver todos"
+        >
+          {outdoor.map((place) => (
+            <HorizontalScrollItem key={place.id}>
+              <PlaceCard place={place} />
+            </HorizontalScrollItem>
+          ))}
+        </HorizontalScrollSection>
+      )}
+
       {/* Seção Descubra em Porto Velho */}
-      <section className="flex flex-col gap-3.5">
+      <section aria-label="Descubra em Porto Velho" className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-base font-bold text-gray-900 sm:text-lg">
             Descubra em Porto Velho

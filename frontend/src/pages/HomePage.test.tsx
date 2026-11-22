@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -32,6 +32,8 @@ describe('HomePage', () => {
     const names = screen
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/categoria/'))
+      // Ignora os links "Ver todos" das seções temáticas.
+      .filter((link) => !link.closest('section[aria-label]'))
       .map((link) => link.textContent)
 
     expect(names).toEqual([
@@ -54,11 +56,12 @@ describe('HomePage', () => {
         <HomePage />
       </MemoryRouter>,
     )
-    const placeLinks = screen
+    const feed = within(screen.getByRole('region', { name: 'Descubra em Porto Velho' }))
+    const placeLinks = feed
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/local/'))
     expect(placeLinks).toHaveLength(listPlaces().length)
-    expect(screen.getByRole('link', { name: 'Recanto do Tambaqui' })).toHaveAttribute(
+    expect(feed.getByRole('link', { name: 'Recanto do Tambaqui' })).toHaveAttribute(
       'href',
       '/local/loc-016',
     )
@@ -92,7 +95,7 @@ describe('HomePage', () => {
     )
 
     const countRenderedPlaces = () =>
-      screen
+      within(screen.getByRole('region', { name: 'Descubra em Porto Velho' }))
         .getAllByRole('link')
         .filter((link) => link.getAttribute('href')?.startsWith('/local/')).length
 
@@ -121,5 +124,54 @@ describe('HomePage', () => {
     expect(
       screen.getByText('Você viu todos os locais de Porto Velho.'),
     ).toBeInTheDocument()
+  })
+
+  it('mostra as indicações do Yup Achei com o selo e sem repetir nos melhores avaliados', () => {
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    const featured = within(screen.getByRole('region', { name: 'Indicações do Yup Achei' }))
+    const featuredNames = featured
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('/local/'))
+      .map((link) => link.getAttribute('aria-label'))
+    expect(featuredNames).toHaveLength(4)
+    expect(featuredNames[0]).toBe('Complexo da Estrada de Ferro Madeira-Mamoré')
+    expect(featured.getAllByText('⭐ Yup indica')).toHaveLength(4)
+
+    const topRatedNames = within(screen.getByRole('region', { name: 'Melhores avaliados' }))
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('/local/'))
+      .map((link) => link.getAttribute('aria-label'))
+    expect(topRatedNames.length).toBeGreaterThan(0)
+    expect(topRatedNames.length).toBeLessThanOrEqual(6)
+    expect(topRatedNames.some((name) => featuredNames.includes(name))).toBe(false)
+  })
+
+  it('mostra as seções de baladas e de passeios ao ar livre com link para a categoria', () => {
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    const nightlife = within(screen.getByRole('region', { name: 'Baladas e Festas' }))
+    expect(nightlife.getByRole('link', { name: 'Mirante Canoa Quebrada' })).toBeInTheDocument()
+    expect(nightlife.getByRole('link', { name: 'Ver todos: Baladas e Festas' })).toHaveAttribute(
+      'href',
+      '/categoria/bares',
+    )
+
+    const outdoor = within(screen.getByRole('region', { name: 'Passeios ao ar livre' }))
+    expect(outdoor.getByRole('link', { name: 'Ver todos: Passeios ao ar livre' })).toHaveAttribute(
+      'href',
+      '/categoria/passeios',
+    )
+    expect(
+      outdoor.queryByRole('link', { name: 'Mirante Canoa Quebrada' }),
+    ).not.toBeInTheDocument()
   })
 })
