@@ -20,8 +20,14 @@ export const categories: readonly Category[] = categoriasJson.map((category) => 
   tipos: category.tipos.map((tipo) => oneOf(tipo, contentTypes, 'Tipo de categoria')),
 }))
 
-export function listCategories(tipo: ContentType): readonly Category[] {
-  return categories
-    .filter((category) => category.tipos.includes(tipo))
-    .sort((a, b) => a.ordem - b.ordem)
+export function listCategories(tipo?: ContentType): readonly Category[] {
+  const filtered = tipo
+    ? categories.filter((category) => category.tipos.includes(tipo))
+    : categories
+
+  return [...filtered].sort((a, b) => a.ordem - b.ordem)
+}
+
+export function findCategory(id: string): Category | null {
+  return categories.find((category) => category.id === id) ?? null
 }
