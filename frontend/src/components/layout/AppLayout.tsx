@@ -1,9 +1,11 @@
 import {
+  Bot,
   Calendar,
   Heart,
   Home,
   Search,
   User,
+  UserCheck,
   type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
@@ -21,6 +23,8 @@ const navItems: NavItem[] = [
   { label: 'Início', icon: Home, to: '/' },
   { label: 'Eventos', icon: Calendar, to: '/eventos' },
   { label: 'Favoritos', icon: Heart },
+  { label: 'Yupy AI', icon: Bot },
+  { label: 'Seguindo', icon: UserCheck },
   { label: 'Perfil', icon: User },
 ]
 
@@ -28,8 +32,8 @@ export function AppLayout() {
   return (
     <div className="flex min-h-dvh flex-col bg-gray-50/50 text-gray-900">
       {/* Cabeçalho do App / PWA */}
-      <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 lg:max-w-6xl xl:max-w-7xl">
           <Link to="/" className="flex items-center gap-1">
             {/* Ícone com degradê e ponto central nítido */}
             <svg
@@ -79,7 +83,7 @@ export function AppLayout() {
           {/* Navegação do desktop: a barra inferior só existe no mobile */}
           <nav
             aria-label="Principal (desktop)"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-1 md:flex lg:gap-2"
           >
             {navItems.map(({ label, icon: Icon, to }) =>
               to ? (
@@ -88,7 +92,7 @@ export function AppLayout() {
                   to={to}
                   end={to === '/'}
                   className={({ isActive }) =>
-                    `flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                    `flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors lg:px-3.5 ${
                       isActive
                         ? 'bg-brand-light text-brand'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -102,7 +106,7 @@ export function AppLayout() {
                 <button
                   key={label}
                   type="button"
-                  className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-600"
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-600 lg:px-3.5"
                 >
                   <Icon className="size-4" aria-hidden="true" />
                   <span>{label}</span>
@@ -129,8 +133,8 @@ export function AppLayout() {
       </header>
 
       {/* Conteúdo Principal: o padding fica fora do max-w, igual ao cabeçalho */}
-      <main className="w-full flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 md:pb-12">
-        <div className="mx-auto w-full max-w-4xl">
+      <main className="w-full flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 md:pb-12 lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-4xl lg:max-w-6xl xl:max-w-7xl">
           <Outlet />
         </div>
       </main>
@@ -140,7 +144,7 @@ export function AppLayout() {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-100 bg-white/95 pb-safe shadow-lg backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid h-16 max-w-md grid-cols-4 items-center">
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-6 items-center px-1">
           {navItems.map(({ label, icon: Icon, to }) =>
             to ? (
               <NavLink
@@ -156,7 +160,7 @@ export function AppLayout() {
                 }
               >
                 <Icon className="size-5" aria-hidden="true" />
-                <span>{label}</span>
+                <span className="truncate">{label}</span>
               </NavLink>
             ) : (
               <button
@@ -165,7 +169,7 @@ export function AppLayout() {
                 className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-gray-400 transition-colors hover:text-gray-600"
               >
                 <Icon className="size-5" aria-hidden="true" />
-                <span>{label}</span>
+                <span className="truncate">{label}</span>
               </button>
             ),
           )}

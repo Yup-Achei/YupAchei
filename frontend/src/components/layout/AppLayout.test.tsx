@@ -34,7 +34,7 @@ describe('layout', () => {
     expect(bottomNav).toHaveClass('md:hidden')
     expect(desktopNav).toHaveClass('hidden', 'md:flex')
 
-    for (const label of ['Início', 'Eventos', 'Favoritos', 'Perfil']) {
+    for (const label of ['Início', 'Eventos', 'Favoritos', 'Yupy AI', 'Seguindo', 'Perfil']) {
       expect(within(bottomNav).getByText(label)).toBeInTheDocument()
       expect(within(desktopNav).getByText(label)).toBeInTheDocument()
     }
