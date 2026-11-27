@@ -59,3 +59,5 @@ npm run build
 npm run lint
 ```
 
+No pipeline roda `npm run test:coverage`: o relatório `frontend/coverage/lcov.info` vai para o SonarQube, que exige pelo menos 80% de cobertura no código novo.
+

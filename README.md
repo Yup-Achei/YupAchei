@@ -111,4 +111,5 @@ Consulte o documento [docs/development/testing.md](docs/development/testing.md) 
 - [Arquitetura do Backend](docs/architecture/backend.md)
 - [Arquitetura do Frontend](docs/architecture/frontend.md)
 - [Fluxo de Desenvolvimento](docs/development/workflow.md)
+- [Mapa do App: pendência antes de produção](docs/development/mapa.md)
 

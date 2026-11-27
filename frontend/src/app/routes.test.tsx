@@ -29,9 +29,11 @@ describe('rotas', () => {
   })
 
   it('deve abrir o local pelo id', () => {
-    renderRoute('/local/1')
+    renderRoute('/local/loc-016')
 
-    expect(screen.getByRole('heading', { name: 'Lugar 1'})).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Recanto do Tambaqui' }),
+    ).toBeInTheDocument()
   })
 
   it('deve abrir o evento pelo id', () => {

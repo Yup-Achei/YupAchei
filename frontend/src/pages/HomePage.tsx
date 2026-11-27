@@ -269,7 +269,7 @@ export function HomePage() {
           <div
             ref={sentinelRef}
             role="status"
-            className="flex items-center justify-center gap-2 py-4 text-xs font-semibold text-gray-400 sm:text-sm"
+            className="flex items-center justify-center gap-2 py-4 text-xs font-semibold text-gray-500 sm:text-sm"
           >
             <span
               aria-hidden="true"
@@ -278,7 +278,7 @@ export function HomePage() {
             Carregando mais locais...
           </div>
         ) : (
-          <p className="py-4 text-center text-xs font-semibold text-gray-400 sm:text-sm">
+          <p className="py-4 text-center text-xs font-semibold text-gray-500 sm:text-sm">
             Você viu todos os locais de Porto Velho.
           </p>
         )}

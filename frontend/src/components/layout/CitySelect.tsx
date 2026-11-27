@@ -46,21 +46,22 @@ export function CitySelect() {
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative min-w-0">
       {/* Gatilho com altura sincronizada com o botão de busca (h-8) */}
       <button
         type="button"
-        aria-label="Selecionar cidade"
+        // O nome acessível precisa conter o texto visível (WCAG 2.5.3).
+        aria-label={`Selecionar cidade: ${formatCity(selected)}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((value) => !value)}
-        className={`flex h-8 items-center gap-1.5 rounded-full border bg-gray-50 pr-2 pl-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100/70 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none ${
+        className={`flex h-8 max-w-full items-center gap-1.5 rounded-full border bg-gray-50 pr-2 pl-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100/70 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:outline-none ${
           open ? 'border-brand' : 'border-gray-200/80'
         }`}
       >
         <MapPin className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
-        <span className="max-w-[130px] truncate sm:max-w-[200px]">
+        <span className="max-w-[130px] min-w-0 truncate sm:max-w-[200px]">
           {formatCity(selected)}
         </span>
         <ChevronDown

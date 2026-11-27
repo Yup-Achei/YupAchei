@@ -34,7 +34,7 @@ pipelines:
             # 4. Iniciar análise SonarQube
             # A cobertura OpenCover será gerada pelos testes abaixo.
             # O Quality Gate reprovado fará a etapa falhar.
-            - dotnet sonarscanner begin /k:"yupachei_yupachei" /o:"yupachei" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" /d:sonar.qualitygate.wait=true /d:sonar.qualitygate.timeout=300
+            - dotnet sonarscanner begin /k:"yupachei_yupachei" /o:"yupachei" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" /d:sonar.qualitygate.wait=true /d:sonar.qualitygate.timeout=300 /d:sonar.javascript.lcov.reportPaths="$BITBUCKET_CLONE_DIR/frontend/coverage/lcov.info" /d:sonar.coverage.exclusions="**/*.test.ts,**/*.test.tsx,**/src/test/**,**/vite.config.ts,**/vitest.config.ts"
 
             # 5. Restaurar e compilar a solução .NET 10
             - dotnet restore backend/YupAchei.sln
@@ -59,7 +59,8 @@ pipelines:
 
             # 10. Validar frontend
             - npm run lint
-            - npm test
+            # A cobertura (lcov) é lida pelo SonarQube no passo final.
+            - npm run test:coverage
             - npm run build
 
             # 11. Finalizar a análise depois dos testes e builds

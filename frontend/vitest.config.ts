@@ -15,5 +15,13 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
     restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      // Entra tudo de src/, mesmo o que nenhum teste importa: é assim que o Sonar mede.
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+      // projectRoot na raiz do repositório, para o Sonar achar os arquivos do lcov.
+      reporter: ['text-summary', ['lcovonly', { projectRoot: '..' }]],
+    },
   },
 })

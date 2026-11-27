@@ -7,7 +7,7 @@ describe('CitySelect', () => {
   it('mostra a cidade atual e abre a lista de cidades', () => {
     render(<CitySelect />)
 
-    const trigger = screen.getByRole('button', { name: 'Selecionar cidade' })
+    const trigger = screen.getByRole('button', { name: /^Selecionar cidade/ })
 
     expect(trigger).toHaveTextContent('Porto Velho, RO')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
@@ -25,7 +25,7 @@ describe('CitySelect', () => {
   it('fecha ao escolher uma cidade, com Escape e ao clicar fora', () => {
     render(<CitySelect />)
 
-    const trigger = screen.getByRole('button', { name: 'Selecionar cidade' })
+    const trigger = screen.getByRole('button', { name: /^Selecionar cidade/ })
 
     fireEvent.click(trigger)
     fireEvent.click(screen.getByRole('option', { name: 'Porto Velho, RO' }))

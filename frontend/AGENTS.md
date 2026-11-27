@@ -1,6 +1,6 @@
 # Diretrizes para o Frontend (React + TypeScript / Vite)
 
-Este documento complementa o [AGENTS.md](../AGENTS.md) da raiz com diretrizes específicas para o frontend do **YupAchei** e serve como guia direto para o **Cursor** e demais agentes.
+Este documento complementa o [AGENTS.md](../AGENTS.md) da raiz com diretrizes específicas para o frontend do **YupAchei** e serve como guia direto para agentes de código e desenvolvedores.
 
 ---
 
@@ -10,11 +10,11 @@ A estrutura modular em `frontend/src/` organiza a aplicação de forma desacopla
 
 - `src/app/`: Configurações globais da aplicação (`router.tsx` e `routes.tsx`).
 - `src/pages/`: Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `SearchPage`).
-- `src/features/`: Módulos de domínio funcional (`categories`, `cities`, `events`, `places`, `tags`), com seus próprios componentes (`PlaceCard.tsx`), ícones (`categoryIcons.ts`) e regras (`openingStatus.ts`).
+- `src/features/`: Módulos de domínio funcional (`categories`, `cities`, `events`, `places`, `tags`), com seus próprios componentes (`PlaceCard.tsx`, `EventCard.tsx`), ícones (`categoryIcons.ts`) e regras (`openingStatus.ts`).
 - `src/components/layout/`: Casca compartilhada (`AppLayout.tsx` e dropdown customizado `CitySelect.tsx`).
-- `src/hooks/`: Hooks utilitários compartilhados (`useDocumentTitle.ts` e `useInfiniteList.ts`).
+- `src/hooks/`: Hooks utilitários compartilhados (`useDocumentTitle.ts`, `useInfiniteList.ts` e `useMediaQuery.ts`).
 - `src/mocks/`: JSONs de categorias, locais, eventos e tags sincronizados com o Confluence.
-- `src/services/` e `src/types/`: Clientes HTTP e contratos de dados para o backend `.NET 10`.
+- `src/services/` e `src/types/`: Reservadas para os clientes HTTP e contratos do backend `.NET 10` (KAN-33); hoje vazias.
 
 O estilo usa **Tailwind CSS 4** com tokens de marca e regras tipográficas em `src/index.css`. O alias `@/` aponta para `src/`.
 
@@ -22,7 +22,7 @@ O estilo usa **Tailwind CSS 4** com tokens de marca e regras tipográficas em `s
 
 ## 2. Padrão Visual do Template (`template.png`) — Regras Obrigatórias
 
-Ao criar ou editar qualquer tela, mantenha fidelidade estrita ao padrão já estabelecido na Home e no `AppLayout`:
+O `template.png` fica no Drive do projeto (não é versionado). Ao criar ou editar qualquer tela, mantenha fidelidade estrita ao padrão já estabelecido na Home e no `AppLayout`:
 
 1. **Tipografia (`Plus Jakarta Sans Variable`):**
    - Já importada localmente em `src/index.css` via `@fontsource-variable/plus-jakarta-sans`.
@@ -34,7 +34,7 @@ Ao criar ou editar qualquer tela, mantenha fidelidade estrita ao padrão já est
    - Favicon: `public/favicon.svg` usa o ícone oficial do pin da marca.
 3. **Cabeçalho & Navegação Responsiva (`AppLayout.tsx`):**
    - Controles do topo (`CitySelect` e botão `Buscar`) possuem altura idêntica **`h-8` (`32px` / `size-8`)**.
-   - **Mobile (`< 768px`):** Barra fixa inferior (`md:hidden`) com `Início` (`/`), `Eventos` (`/eventos`), `Favoritos` e `Perfil`.
+   - **Mobile (`< 768px`):** Barra fixa inferior (`md:hidden`) com `Início` (`/`), `Eventos` (`/eventos`), `Favoritos`, `Yupy AI`, `Seguindo` e `Perfil` (só os dois primeiros navegam).
    - **Desktop (`>= 768px`):** Barra inferior oculta e navegação renderizada no cabeçalho (`hidden md:flex`).
 4. **Ícone de Favoritos Unificado:**
    - Sempre usar o ícone **`Heart`** (`lucide-react`) tanto na barra de navegação quanto nos botões de salvar dentro dos cards e páginas de detalhe (nunca misturar com `Bookmark`).
@@ -44,7 +44,7 @@ Ao criar ou editar qualquer tela, mantenha fidelidade estrita ao padrão já est
    - Toda página deve chamar `useDocumentTitle('Nome da Página')` (`src/hooks/useDocumentTitle.ts`).
    - Listagens longas em estilo feed devem usar `useInfiniteList(items, pageSize)` (`src/hooks/useInfiniteList.ts`).
 
-Consulte [docs/architecture/frontend.md](../docs/architecture/frontend.md) para o detalhamento completo de cada componente e o roteiro das próximas telas (`PlaceDetailPage`, `SearchPage` e `EventsPage`).
+Consulte [docs/architecture/frontend.md](../docs/architecture/frontend.md) para o detalhamento completo de cada componente.
 
 ---
 

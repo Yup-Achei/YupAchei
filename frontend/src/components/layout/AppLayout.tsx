@@ -34,7 +34,7 @@ export function AppLayout() {
       {/* Cabeçalho do App / PWA */}
       <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 lg:max-w-6xl xl:max-w-7xl">
-          <Link to="/" className="flex items-center gap-1">
+          <Link to="/" className="flex shrink-0 items-center gap-1">
             {/* Ícone com degradê e ponto central nítido */}
             <svg
               viewBox="0 0 60 60"
@@ -99,23 +99,24 @@ export function AppLayout() {
                     }`
                   }
                 >
-                  <Icon className="size-4" aria-hidden="true" />
+                  {/* Entre md e lg não há espaço para ícone + texto ao lado da cidade e da busca. */}
+                  <Icon className="hidden size-4 lg:block" aria-hidden="true" />
                   <span>{label}</span>
                 </NavLink>
               ) : (
                 <button
                   key={label}
                   type="button"
-                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-400 transition-colors hover:bg-gray-50 hover:text-gray-600 lg:px-3.5"
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-600 lg:px-3.5"
                 >
-                  <Icon className="size-4" aria-hidden="true" />
+                  <Icon className="hidden size-4 lg:block" aria-hidden="true" />
                   <span>{label}</span>
                 </button>
               ),
             )}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             {/* Seletor de Cidade/Estado (menu próprio, altura h-8) */}
             <CitySelect />
 
@@ -166,7 +167,7 @@ export function AppLayout() {
               <button
                 key={label}
                 type="button"
-                className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-gray-400 transition-colors hover:text-gray-600"
+                className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-gray-500 transition-colors hover:text-gray-600"
               >
                 <Icon className="size-5" aria-hidden="true" />
                 <span className="truncate">{label}</span>

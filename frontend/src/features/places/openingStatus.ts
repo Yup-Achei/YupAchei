@@ -10,6 +10,10 @@ const dayOfWeekMap: Record<number, Weekday> = {
   6: 'sab',
 }
 
+export function getTodayWeekday(now = new Date()): Weekday {
+  return dayOfWeekMap[now.getDay()]
+}
+
 function parseTimeToMinutes(timeStr: string): number {
   const [h, m] = timeStr.split(':').map(Number)
   return h * 60 + (m || 0)
@@ -41,7 +45,7 @@ export function getPlaceOpenStatus(
     }
   }
 
-  const todayWeekday = dayOfWeekMap[now.getDay()]
+  const todayWeekday = getTodayWeekday(now)
   const todaySchedule = place.horarios.find((h) => h.dia === todayWeekday)
 
   if (!todaySchedule) {
