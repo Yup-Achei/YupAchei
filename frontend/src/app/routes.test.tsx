@@ -45,7 +45,7 @@ describe('rotas', () => {
   it('deve abrir a página de eventos', () => {
     renderRoute('/eventos')
 
-    expect(screen.getByRole('heading', { name: 'Eventos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /Agenda Cultural/ })).toBeInTheDocument()
   })
 
   it('deve abrir a página de busca', () => {

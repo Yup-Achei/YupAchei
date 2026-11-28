@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  filterEvents,
   findEvent,
   getEventLocationInfo,
   listEventNeighborhoods,
@@ -8,7 +9,7 @@ import {
   listEventsByCategory,
 } from '@/features/events/events'
 
-const now = new Date('2026-10-21T15:00:00-04:00')
+const now = new Date('2026-12-16T15:00:00-04:00')
 
 describe('eventos', () => {
   it('esconde o evento que já terminou', () => {
@@ -33,7 +34,7 @@ describe('eventos', () => {
   })
 
   it('filtra os eventos da categoria pela data', () => {
-    expect(listEventsByCategory('cultura', '2026-10-24', now).map((event) => event.id)).toEqual([
+    expect(listEventsByCategory('cultura', '2026-12-19', now).map((event) => event.id)).toEqual([
       'evt-002',
     ])
   })
@@ -68,8 +69,37 @@ describe('eventos', () => {
       listEventsByCategory(
         'cultura',
         { date: 'hoje' },
-        new Date('2026-10-24T10:00:00-04:00'),
+        new Date('2026-12-19T10:00:00-04:00'),
       ).map((e) => e.id),
     ).toEqual(['evt-002'])
+  })
+
+  it('filtra por várias categorias ao mesmo tempo', () => {
+    expect(filterEvents({ categorias: ['teatro', 'musica'] }, now).map((e) => e.id)).toEqual([
+      'evt-005',
+      'evt-007',
+    ])
+    expect(filterEvents({ categorias: [] }, now)).toEqual(listEvents(now))
+    expect(filterEvents({}, now)).toEqual(listEvents(now))
+  })
+
+  it('busca a localização pelo nome do local ou bairro, sem diferenciar acentos', () => {
+    expect(filterEvents({ local: 'olaria' }, now).map((e) => e.id)).toEqual([
+      'evt-005',
+      'evt-006',
+      'evt-007',
+    ])
+    expect(filterEvents({ local: 'guapore' }, now).map((e) => e.id)).toEqual(['evt-005'])
+    expect(filterEvents({ local: '  MIRANTES ' }, now).map((e) => e.id)).toEqual(['evt-008'])
+    expect(filterEvents({ local: 'inexistente' }, now)).toEqual([])
+  })
+
+  it('combina categoria, data e localização', () => {
+    expect(
+      filterEvents({ categorias: ['cultura'], date: '2027-01-10' }, now).map((e) => e.id),
+    ).toEqual(['evt-004'])
+    expect(
+      filterEvents({ categorias: ['cultura', 'teatro'], local: 'olaria' }, now).map((e) => e.id),
+    ).toEqual(['evt-005'])
   })
 })

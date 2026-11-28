@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { EventCard } from '@/features/events/components/EventCard'
 import { findEvent } from '@/features/events/events'
 
-const now = new Date('2026-10-21T15:00:00-04:00')
+const now = new Date('2026-12-16T15:00:00-04:00')
 
 describe('EventCard', () => {
   it('exibe título, categoria, bairro, preço gratuito e link para detalhe', () => {
@@ -28,7 +28,7 @@ describe('EventCard', () => {
     expect(screen.getByText('Cultura')).toBeInTheDocument()
     expect(screen.getByText('Gratuito')).toBeInTheDocument()
     expect(screen.getByText('Centro')).toBeInTheDocument()
-    expect(screen.getByText('24/10 · 19:00')).toBeInTheDocument()
+    expect(screen.getByText('19/12 · 19:00')).toBeInTheDocument()
   })
 
   it('mostra valor mínimo e nome do local livre quando bairro é nulo', () => {
