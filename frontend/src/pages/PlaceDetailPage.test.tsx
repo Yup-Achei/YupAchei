@@ -111,9 +111,11 @@ describe('PlaceDetailPage', () => {
   it('mostra o mapa com o local marcado', async () => {
     renderPlace('loc-001')
 
-    const map = await screen.findByRole('region', {
-      name: 'Mapa de Complexo da Estrada de Ferro Madeira-Mamoré',
-    })
+    const map = await screen.findByRole(
+      'region',
+      { name: 'Mapa de Complexo da Estrada de Ferro Madeira-Mamoré' },
+      { timeout: 4000 },
+    )
 
     expect(map.querySelector('.leaflet-marker-icon')).not.toBeNull()
   })

@@ -1,4 +1,5 @@
 import { ChevronRight, Search, SlidersHorizontal } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 
 import { listCategories } from '@/features/categories/categories'
@@ -15,6 +16,8 @@ import {
   HorizontalScrollItem,
   HorizontalScrollSection,
 } from '@/pages/home/HorizontalScrollSection'
+import { fetchCategories } from '@/services/categoriesService'
+import { fetchPlaces } from '@/services/placesService'
 
 /** Locais por página do feed (múltiplo de 6 para fechar as grades de 1, 2 e 3 colunas). */
 const PLACES_PAGE_SIZE = 6
@@ -78,8 +81,33 @@ function selectOutdoor(places: readonly Place[]) {
 export function HomePage() {
   useDocumentTitle()
 
-  const categories = listCategories('local')
-  const places = listPlaces()
+  const [categories, setCategories] = useState(() => listCategories('local'))
+  const [places, setPlaces] = useState(() => listPlaces())
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetchCategories('local', controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted && data.length > 0) {
+          setCategories(data)
+        }
+      })
+      .catch(() => undefined)
+
+    fetchPlaces(undefined, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted && data.length > 0) {
+          setPlaces(data)
+        }
+      })
+      .catch(() => undefined)
+
+    return () => {
+      controller.abort()
+    }
+  }, [])
+
   const {
     visible: visiblePlaces,
     hasMore,

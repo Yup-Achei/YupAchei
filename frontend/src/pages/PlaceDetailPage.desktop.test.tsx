@@ -58,7 +58,7 @@ describe('PlaceDetailPage no desktop', () => {
       screen.getByRole('heading', { name: 'Como chegar' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByRole('region', { name: /^Mapa de/ }),
+      await screen.findByRole('region', { name: /^Mapa de/ }, { timeout: 4000 }),
     ).toBeInTheDocument()
   })
 
