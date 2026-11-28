@@ -11,7 +11,7 @@ import {
   getCategoryIcon,
   getCategoryStyle,
 } from '@/features/categories/categoryIcons'
-import { DatePicker } from '@/features/events/components/DatePicker'
+import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
 import {
   listEventNeighborhoods,
@@ -26,16 +26,11 @@ import {
 } from '@/features/places/places'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
+import { chipClassName } from '@/lib/chipClassName'
 
 const PLACES_PAGE_SIZE = 6
 
 type ContentFilter = 'todos' | 'locais' | 'eventos'
-
-const dateShortcuts = [
-  { value: '', label: 'Todas' },
-  { value: 'hoje', label: 'Hoje' },
-  { value: 'fim-de-semana', label: 'Fim de semana' },
-] as const
 
 function formatCategorySummary(
   placesCount: number,
@@ -58,12 +53,6 @@ function formatCategorySummary(
 
   const location = bairro ? `em ${bairro}` : 'em Porto Velho'
   return `${parts.join(' e ')} ${location}`
-}
-
-function chipClassName(active: boolean): string {
-  return active
-    ? 'inline-flex h-8 shrink-0 items-center rounded-full bg-brand px-3.5 text-xs font-bold text-white shadow-xs transition-colors'
-    : 'inline-flex h-8 shrink-0 items-center rounded-full bg-gray-100/90 px-3.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-200/70 hover:text-gray-900'
 }
 
 interface CategoryStripProps {
@@ -494,24 +483,7 @@ export function CategoryPage() {
                 <Calendar className="size-3.5 text-brand" aria-hidden="true" />
                 Data dos eventos
               </span>
-              <div className="flex flex-wrap items-center gap-2">
-                {dateShortcuts.map((shortcut) => (
-                  <button
-                    key={shortcut.label}
-                    type="button"
-                    aria-pressed={data === shortcut.value}
-                    onClick={() => replaceParams({ data: shortcut.value })}
-                    className={chipClassName(data === shortcut.value)}
-                  >
-                    {shortcut.label}
-                  </button>
-                ))}
-
-                <DatePicker
-                  value={data}
-                  onChange={(nextDate) => replaceParams({ data: nextDate })}
-                />
-              </div>
+              <DateFilter value={data} onChange={(nextData) => replaceParams({ data: nextData })} />
             </div>
           )}
         </section>

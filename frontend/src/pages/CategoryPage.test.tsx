@@ -22,11 +22,11 @@ describe('CategoryPage', () => {
 
   it('filtra os eventos de cultura pela data', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-10-21T15:00:00-04:00'))
+    vi.setSystemTime(new Date('2026-12-16T15:00:00-04:00'))
 
     try {
       const memoryRouter = createMemoryRouter(routes, {
-        initialEntries: ['/categoria/cultura?data=2026-10-24'],
+        initialEntries: ['/categoria/cultura?data=2026-12-19'],
       })
 
       render(<RouterProvider router={memoryRouter} />)
@@ -42,7 +42,7 @@ describe('CategoryPage', () => {
 
   it('carrega categoria exclusiva de evento e oculta seção de locais', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-10-21T15:00:00-04:00'))
+    vi.setSystemTime(new Date('2026-12-16T15:00:00-04:00'))
 
     try {
       const memoryRouter = createMemoryRouter(routes, {
@@ -78,7 +78,7 @@ describe('CategoryPage', () => {
 
   it('filtra locais e eventos por bairro, atalho de data e limpa filtros ativos', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-10-21T15:00:00-04:00'))
+    vi.setSystemTime(new Date('2026-12-16T15:00:00-04:00'))
 
     try {
       const memoryRouter = createMemoryRouter(routes, {
@@ -112,7 +112,7 @@ describe('CategoryPage', () => {
       expect(screen.getByRole('link', { name: 'Exposição Arte Amazônica' })).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: 'Data' }))
-      fireEvent.click(screen.getByRole('button', { name: '24/10/2026' }))
+      fireEvent.click(screen.getByRole('button', { name: '19/12/2026' }))
 
       expect(screen.getByRole('link', { name: 'Cinema ao Ar Livre' })).toBeInTheDocument()
       expect(
@@ -125,7 +125,7 @@ describe('CategoryPage', () => {
 
   it('exibe resumo humanizado e alterna entre Todos, Locais e Eventos em categorias mistas', () => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-10-21T15:00:00-04:00'))
+    vi.setSystemTime(new Date('2026-12-16T15:00:00-04:00'))
 
     try {
       const memoryRouter = createMemoryRouter(routes, {

@@ -189,22 +189,39 @@ function getDateRange(dateFilter: string, now: Date): { start: string; end: stri
   return { start: dateFilter, end: dateFilter }
 }
 
-export function listEventsByCategory(
-  categoriaId: string,
-  dateOrFilters?: string | EventCategoryFilters,
-  now = new Date(),
-): readonly Event[] {
-  const filters: EventCategoryFilters =
-    typeof dateOrFilters === 'string'
-      ? { date: dateOrFilters }
-      : (dateOrFilters ?? {})
+export interface EventFilters extends EventCategoryFilters {
+  /** Categorias aceitas; vazio ou ausente aceita todas. */
+  categorias?: readonly string[]
+  /** Texto livre comparado ao nome do local e ao bairro, sem diferenciar acentos. */
+  local?: string
+}
 
-  let results = listEvents(now).filter((event) => event.categoriaId === categoriaId)
+/** Minúsculas e sem acentos, para a busca por texto livre. */
+function normalizeText(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+}
+
+/** Eventos futuros aprovados que atendem a todos os filtros informados. */
+export function filterEvents(filters: EventFilters = {}, now = new Date()): readonly Event[] {
+  let results = listEvents(now)
+
+  if (filters.categorias && filters.categorias.length > 0) {
+    const categorias = filters.categorias
+    results = results.filter((event) => categorias.includes(event.categoriaId))
+  }
 
   if (filters.bairro) {
     results = results.filter(
       (event) => getEventLocationInfo(event).bairro === filters.bairro,
     )
+  }
+
+  const local = normalizeText(filters.local ?? '')
+  if (local) {
+    results = results.filter((event) => {
+      const { nome, bairro } = getEventLocationInfo(event)
+      return [nome, bairro ?? ''].some((text) => normalizeText(text).includes(local))
+    })
   }
 
   if (filters.date) {
@@ -215,4 +232,17 @@ export function listEventsByCategory(
   }
 
   return results
+}
+
+export function listEventsByCategory(
+  categoriaId: string,
+  dateOrFilters?: string | EventCategoryFilters,
+  now = new Date(),
+): readonly Event[] {
+  const filters: EventCategoryFilters =
+    typeof dateOrFilters === 'string'
+      ? { date: dateOrFilters }
+      : (dateOrFilters ?? {})
+
+  return filterEvents({ ...filters, categorias: [categoriaId] }, now)
 }
