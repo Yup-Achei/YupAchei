@@ -11,6 +11,7 @@ import {
   getCategoryIcon,
   getCategoryStyle,
 } from '@/features/categories/categoryIcons'
+import { ContentTypeTabs } from '@/components/ContentTypeTabs'
 import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
 import {
@@ -491,40 +492,11 @@ export function CategoryPage() {
 
       {/* Abas de tipo (Todos / Locais / Eventos) com linha inferior */}
       {isMixedCategory && (
-        <div
-          role="group"
-          aria-label="Tipo de conteúdo"
-          className="flex items-center gap-6 border-b border-gray-200/80"
-        >
-          {typeTabs.map((tab) => {
-            const isSelected = activeTipo === tab.value
-
-            return (
-              <button
-                key={tab.value}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => replaceParams({ tipo: tab.value })}
-                className={`-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 text-xs transition-colors ${
-                  isSelected
-                    ? 'border-brand font-bold text-brand'
-                    : 'border-transparent font-semibold text-gray-500 hover:text-gray-800'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                    isSelected
-                      ? 'bg-brand-light text-brand'
-                      : 'bg-gray-100 text-gray-500'
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+        <ContentTypeTabs
+          tabs={typeTabs}
+          active={activeTipo}
+          onChange={(tipo) => replaceParams({ tipo })}
+        />
       )}
 
       {totalResults === 0 ? (

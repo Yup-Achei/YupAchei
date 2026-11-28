@@ -10,6 +10,7 @@ import type { EventDetailViewProps } from '@/features/events/components/eventDet
 import { findEvent, getEventVenue } from '@/features/events/events'
 import { PhotoViewer } from '@/features/places/components/PhotoViewer'
 import { findTag, type Tag } from '@/features/tags/tags'
+import { useFavorites } from '@/features/favorites/useFavorites'
 import { useDetailActions } from '@/hooks/useDetailActions'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -21,7 +22,7 @@ const DESKTOP_QUERY = '(min-width: 1024px)'
 export function EventDetailPage() {
   const { id = '' } = useParams()
   const event = findEvent(id)
-  const [isFavorite, setIsFavorite] = useState(false)
+  const favorites = useFavorites()
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const { goBack, share, linkCopied } = useDetailActions(event?.titulo ?? '', '/eventos')
@@ -50,9 +51,9 @@ export function EventDetailPage() {
       .map((tagId) => findTag(tagId))
       .filter((tag): tag is Tag => tag !== null),
     mapUrl: buildMapUrl(venue.coordenadas),
-    isFavorite,
+    isFavorite: favorites.isFavorite('evento', event.id),
     linkCopied,
-    onToggleFavorite: () => setIsFavorite((value) => !value),
+    onToggleFavorite: () => favorites.toggleFavorite('evento', event.id),
     onShare: share,
     onBack: goBack,
     onOpenPhoto: setPhotoIndex,
