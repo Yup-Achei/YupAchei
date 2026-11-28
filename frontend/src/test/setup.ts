@@ -12,3 +12,6 @@ if (!HTMLDialogElement.prototype.showModal) {
     this.dispatchEvent(new Event('close'))
   }
 }
+
+// O jsdom não implementa scrollTo; o roteador o chama a cada troca de tela.
+window.scrollTo = () => {}

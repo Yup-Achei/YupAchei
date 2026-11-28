@@ -318,11 +318,12 @@ export function CategoryPage() {
       params.tipo = nextTipo
     }
 
-    setSearchParams(params)
+    // Filtrar não troca de tela: mantém a rolagem onde está.
+    setSearchParams(params, { preventScrollReset: true })
   }
 
   function clearAllFilters() {
-    setSearchParams({})
+    setSearchParams({}, { preventScrollReset: true })
   }
 
   const allCategories = listCategories()

@@ -8,7 +8,7 @@ import {
   UserCheck,
   type LucideIcon,
 } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 
 import { CitySelect } from '@/components/layout/CitySelect'
 
@@ -176,6 +176,9 @@ export function AppLayout() {
           )}
         </div>
       </nav>
+
+      {/* Tela nova abre no topo; "voltar" retorna à posição anterior. */}
+      <ScrollRestoration />
     </div>
   )
 }
