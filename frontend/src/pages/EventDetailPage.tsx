@@ -1,12 +1,76 @@
+import { CalendarX } from 'lucide-react'
+import { useState } from 'react'
 import { useParams } from 'react-router'
 
-import { findEvent } from '@/features/events/events'
+import { NotFoundState } from '@/components/NotFoundState'
+import { findCategory } from '@/features/categories/categories'
+import { EventDetailDesktop } from '@/features/events/components/EventDetailDesktop'
+import { EventDetailMobile } from '@/features/events/components/EventDetailMobile'
+import type { EventDetailViewProps } from '@/features/events/components/eventDetailView'
+import { findEvent, getEventVenue } from '@/features/events/events'
+import { PhotoViewer } from '@/features/places/components/PhotoViewer'
+import { findTag, type Tag } from '@/features/tags/tags'
+import { useDetailActions } from '@/hooks/useDetailActions'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { buildMapUrl } from '@/lib/mapUrl'
+
+/** Mesmo ponto do `lg` do Tailwind. */
+const DESKTOP_QUERY = '(min-width: 1024px)'
 
 export function EventDetailPage() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
+  const event = findEvent(id)
+  const [isFavorite, setIsFavorite] = useState(false)
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null)
+  const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const { goBack, share, linkCopied } = useDetailActions(event?.titulo ?? '', '/eventos')
 
-  useDocumentTitle(findEvent(id ?? '')?.titulo ?? 'Evento')
+  useDocumentTitle(event?.titulo ?? 'Evento não encontrado')
 
-  return <h1>Evento { id }</h1>
+  if (!event) {
+    return (
+      <NotFoundState
+        icon={CalendarX}
+        title="Evento não encontrado"
+        message="Esse evento não existe ou já terminou."
+        actionLabel="Ver próximos eventos"
+        actionTo="/eventos"
+      />
+    )
+  }
+
+  const venue = getEventVenue(event)
+
+  const view: EventDetailViewProps = {
+    event,
+    venue,
+    categoryName: findCategory(event.categoriaId)?.nome ?? 'Evento',
+    tags: event.tags
+      .map((tagId) => findTag(tagId))
+      .filter((tag): tag is Tag => tag !== null),
+    mapUrl: buildMapUrl(venue.coordenadas),
+    isFavorite,
+    linkCopied,
+    onToggleFavorite: () => setIsFavorite((value) => !value),
+    onShare: share,
+    onBack: goBack,
+    onOpenPhoto: setPhotoIndex,
+  }
+
+  // Um layout de cada vez: o HTML não fica duplicado (nem o mapa carregado duas vezes).
+  return (
+    <>
+      {isDesktop ? <EventDetailDesktop {...view} /> : <EventDetailMobile {...view} />}
+
+      {photoIndex !== null && (
+        <PhotoViewer
+          photos={[event.imagem]}
+          placeName={event.titulo}
+          initialIndex={photoIndex}
+          onClose={() => setPhotoIndex(null)}
+        />
+      )}
+    </>
+  )
 }

@@ -4,6 +4,7 @@ import {
   filterEvents,
   findEvent,
   getEventLocationInfo,
+  getEventVenue,
   listEventNeighborhoods,
   listEvents,
   listEventsByCategory,
@@ -101,5 +102,44 @@ describe('eventos', () => {
     expect(
       filterEvents({ categorias: ['cultura', 'teatro'], local: 'olaria' }, now).map((e) => e.id),
     ).toEqual(['evt-005'])
+  })
+
+  it('reúne endereço, coordenadas e link do local cadastrado', () => {
+    const event = findEvent('evt-002', now)
+    if (!event) throw new Error('Evento evt-002 não encontrado')
+
+    expect(getEventVenue(event)).toEqual({
+      nome: "Praça das Três Caixas d'Água",
+      bairro: 'Centro',
+      endereco: 'Rua Dom Pedro II, s/n · Centro, Porto Velho - RO',
+      coordenadas: expect.objectContaining({ lat: expect.any(Number), lng: expect.any(Number) }),
+      placeId: 'loc-002',
+    })
+  })
+
+  it('usa o local livre sem link quando o evento não tem local cadastrado', () => {
+    const event = findEvent('evt-008', now)
+    if (!event) throw new Error('Evento evt-008 não encontrado')
+
+    expect(getEventVenue(event)).toEqual({
+      nome: 'Mirantes I, II e III',
+      bairro: null,
+      endereco: null,
+      coordenadas: { lat: -8.759, lng: -63.911 },
+      placeId: null,
+    })
+  })
+
+  it('mostra "Local a confirmar" sem coordenadas quando o local não é encontrado', () => {
+    const event = findEvent('evt-002', now)
+    if (!event) throw new Error('Evento evt-002 não encontrado')
+
+    expect(getEventVenue({ ...event, localId: 'loc-inexistente', localLivre: null })).toEqual({
+      nome: 'Local a confirmar',
+      bairro: null,
+      endereco: null,
+      coordenadas: null,
+      placeId: null,
+    })
   })
 })

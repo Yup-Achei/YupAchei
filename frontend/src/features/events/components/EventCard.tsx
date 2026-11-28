@@ -2,47 +2,18 @@ import { Calendar, Heart, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { findCategory } from '@/features/categories/categories'
+import { formatEventPrice, formatEventShortDateTime } from '@/features/events/eventFormat'
 import { getEventLocationInfo, type Event } from '@/features/events/events'
 
 interface EventCardProps {
   event: Event
 }
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Porto_Velho',
-  day: '2-digit',
-  month: '2-digit',
-})
-
-const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Porto_Velho',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
-function formatEventDateTime(iso: string): string {
-  const date = new Date(iso)
-  return `${dateFormatter.format(date)} · ${timeFormatter.format(date)}`
-}
-
-function formatPriceLabel(event: Event): string {
-  if (event.preco.gratuito) {
-    return 'Gratuito'
-  }
-
-  if (event.preco.valorMinimo !== null) {
-    return `A partir de R$ ${event.preco.valorMinimo}`
-  }
-
-  return 'Ingresso'
-}
-
 export function EventCard({ event }: EventCardProps) {
   const location = getEventLocationInfo(event)
   const locationLabel = location.bairro ?? location.nome
   const categoryName = findCategory(event.categoriaId)?.nome ?? 'Evento'
-  const priceLabel = formatPriceLabel(event)
+  const priceLabel = formatEventPrice(event)
 
   return (
     <Link
@@ -114,7 +85,7 @@ export function EventCard({ event }: EventCardProps) {
               className="size-3.5 shrink-0 text-gray-400"
               aria-hidden="true"
             />
-            <span className="truncate">{formatEventDateTime(event.inicio)}</span>
+            <span className="truncate">{formatEventShortDateTime(event.inicio)}</span>
           </span>
         </div>
       </div>

@@ -1,0 +1,215 @@
+import { ChevronLeft, Heart, MapPin, Share2 } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+/** Peças comuns às telas de detalhe (local e evento), no celular e no desktop. */
+
+const secondaryButton =
+  'flex h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-5 text-sm font-bold text-gray-700 transition-colors hover:bg-brand-light hover:text-brand'
+
+const heroButton =
+  'flex size-11 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow-xs backdrop-blur-xs transition-colors hover:bg-white hover:text-brand'
+
+export const detailCard = 'rounded-3xl border border-gray-100 bg-white p-6 shadow-xs'
+
+interface FavoriteProps {
+  isFavorite: boolean
+  onToggleFavorite: () => void
+}
+
+function HeartIcon({ isFavorite }: { isFavorite: boolean }) {
+  return (
+    <Heart
+      className={`size-4 ${isFavorite ? 'fill-brand text-brand' : ''}`}
+      aria-hidden="true"
+    />
+  )
+}
+
+export function DetailBackButton({ onBack }: { onBack: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      className="flex w-fit items-center gap-1 text-sm font-semibold text-gray-600 transition-colors hover:text-brand"
+    >
+      <ChevronLeft className="size-4" aria-hidden="true" />
+      Voltar
+    </button>
+  )
+}
+
+interface DetailDesktopHeaderProps extends FavoriteProps {
+  categoryName: string
+  title: string
+  meta: ReactNode
+  /** Sem coordenadas não há "Ver no mapa". */
+  mapUrl: string | null
+  onShare: () => void
+}
+
+/** Topo do desktop: categoria, título, resumo e as ações (mapa, favoritar, compartilhar). */
+export function DetailDesktopHeader({
+  categoryName,
+  title,
+  meta,
+  mapUrl,
+  isFavorite,
+  onToggleFavorite,
+  onShare,
+}: DetailDesktopHeaderProps) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex min-w-0 flex-col gap-3">
+        <span className="w-fit rounded-lg bg-brand-light px-2.5 py-1 text-xs font-bold text-brand">
+          {categoryName}
+        </span>
+        <h1 className="text-4xl font-extrabold text-gray-900">{title}</h1>
+        {meta}
+      </div>
+
+      <div className="flex shrink-0 gap-3">
+        {mapUrl && (
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-white shadow-md transition-colors hover:bg-brand-hover"
+          >
+            <MapPin className="size-4" aria-hidden="true" />
+            Ver no mapa
+          </a>
+        )}
+        <button
+          type="button"
+          aria-pressed={isFavorite}
+          onClick={onToggleFavorite}
+          className={secondaryButton}
+        >
+          <HeartIcon isFavorite={isFavorite} />
+          Favoritar
+        </button>
+        <button type="button" onClick={onShare} className={secondaryButton}>
+          <Share2 className="size-4" aria-hidden="true" />
+          Compartilhar
+        </button>
+      </div>
+    </header>
+  )
+}
+
+export function LinkCopiedNotice({ show }: { show: boolean }) {
+  if (!show) {
+    return null
+  }
+
+  return (
+    <p
+      role="status"
+      className="rounded-xl bg-brand-light px-3 py-2 text-center text-xs font-semibold text-brand"
+    >
+      Link copiado para a área de transferência.
+    </p>
+  )
+}
+
+interface DetailMobileHeroProps extends FavoriteProps {
+  image: string
+  categoryName: string
+  onShare: () => void
+  onBack: () => void
+  onOpenPhoto: (index: number) => void
+}
+
+/** Topo do celular: foto principal (abre ampliada), voltar, favoritar, compartilhar e categoria. */
+export function DetailMobileHero({
+  image,
+  categoryName,
+  isFavorite,
+  onToggleFavorite,
+  onShare,
+  onBack,
+  onOpenPhoto,
+}: DetailMobileHeroProps) {
+  return (
+    <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-gray-100 shadow-lg sm:aspect-[16/7]">
+      <img src={image} alt="" fetchPriority="high" className="size-full object-cover" />
+      <button
+        type="button"
+        aria-label="Ampliar a foto principal"
+        onClick={() => onOpenPhoto(0)}
+        className="absolute inset-0 cursor-zoom-in bg-linear-to-t from-slate-950/40 via-transparent to-slate-950/30 focus-visible:ring-4 focus-visible:ring-brand focus-visible:outline-none focus-visible:ring-inset"
+      />
+
+      <button
+        type="button"
+        aria-label="Voltar"
+        onClick={onBack}
+        className={`absolute top-3 left-3 ${heroButton}`}
+      >
+        <ChevronLeft className="size-5" aria-hidden="true" />
+      </button>
+
+      <div className="absolute top-3 right-3 flex gap-2">
+        <button
+          type="button"
+          aria-label="Favoritar"
+          aria-pressed={isFavorite}
+          onClick={onToggleFavorite}
+          className={heroButton}
+        >
+          <HeartIcon isFavorite={isFavorite} />
+        </button>
+        <button type="button" aria-label="Compartilhar" onClick={onShare} className={heroButton}>
+          <Share2 className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* 16px de folga acima do cartão (que sobe -mt-10) e alinhado ao texto dele (padding + 1px da borda). */}
+      <span className="absolute bottom-14 left-4.25 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-bold text-brand shadow-xs backdrop-blur-xs sm:left-6.25">
+        {categoryName}
+      </span>
+    </div>
+  )
+}
+
+/** Cartão branco que sobe sobre o hero no celular. */
+export function DetailMobileCard({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative z-10 -mt-10 flex flex-col gap-6 rounded-3xl border border-gray-100 bg-white px-4 py-5 shadow-sm sm:px-6 sm:py-6">
+      {children}
+    </div>
+  )
+}
+
+/** "Ver no mapa" em largura total, abaixo do mapa no celular. */
+export function DetailMapLink({ mapUrl }: { mapUrl: string }) {
+  return (
+    <a
+      href={mapUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex h-11 items-center justify-center gap-2 rounded-full bg-brand text-sm font-bold text-white shadow-md transition-colors hover:bg-brand-hover"
+    >
+      <MapPin className="size-4" aria-hidden="true" />
+      Ver no mapa
+    </a>
+  )
+}
+
+/** Botão grande do fim da tela no celular. */
+export function DetailFavoriteButton({ isFavorite, onToggleFavorite }: FavoriteProps) {
+  return (
+    <button
+      type="button"
+      onClick={onToggleFavorite}
+      className={`flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-bold shadow-md transition-colors ${
+        isFavorite
+          ? 'border border-brand bg-white text-brand hover:bg-brand-light'
+          : 'bg-brand text-white hover:bg-brand-hover'
+      }`}
+    >
+      <Heart className={`size-4 ${isFavorite ? 'fill-brand' : ''}`} aria-hidden="true" />
+      {isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+    </button>
+  )
+}
