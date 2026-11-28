@@ -1,0 +1,18 @@
+import type { Event, EventVenue } from '@/features/events/events'
+import type { Tag } from '@/features/tags/tags'
+
+/** O que os dois layouts do detalhe do evento (celular e desktop) recebem da página. */
+export interface EventDetailViewProps {
+  event: Event
+  venue: EventVenue
+  categoryName: string
+  tags: Tag[]
+  /** `null` quando o local não tem coordenadas. */
+  mapUrl: string | null
+  isFavorite: boolean
+  linkCopied: boolean
+  onToggleFavorite: () => void
+  onShare: () => void
+  onBack: () => void
+  onOpenPhoto: (index: number) => void
+}

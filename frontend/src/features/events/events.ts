@@ -1,6 +1,7 @@
 import eventosJson from '@/mocks/eventos.json'
 
 import { listCategories } from '@/features/categories/categories'
+import { formatAddress } from '@/features/places/formatAddress'
 import { places, type Coordinates } from '@/features/places/places'
 import { findTag } from '@/features/tags/tags'
 import { oneOf } from '@/lib/oneOf'
@@ -119,13 +120,25 @@ export interface EventCategoryFilters {
   bairro?: string
 }
 
-export function getEventLocationInfo(event: Event): EventLocationInfo {
+/** Onde acontece o evento: local cadastrado (com link para o detalhe) ou local livre. */
+export interface EventVenue extends EventLocationInfo {
+  /** Endereço em uma linha; `null` quando o local livre não informa. */
+  endereco: string | null
+  coordenadas: Coordinates | null
+  /** Id do local cadastrado, para o link `/local/:id`; `null` em local livre. */
+  placeId: string | null
+}
+
+export function getEventVenue(event: Event): EventVenue {
   if (event.localId !== null) {
     const place = places.find((item) => item.id === event.localId)
     if (place) {
       return {
         nome: place.nome,
         bairro: place.endereco.bairro,
+        endereco: formatAddress(place.endereco),
+        coordenadas: place.coordenadas,
+        placeId: place.id,
       }
     }
   }
@@ -133,7 +146,15 @@ export function getEventLocationInfo(event: Event): EventLocationInfo {
   return {
     nome: event.localLivre?.nome ?? 'Local a confirmar',
     bairro: event.localLivre?.bairro ?? null,
+    endereco: event.localLivre?.endereco ?? null,
+    coordenadas: event.localLivre?.coordenadas ?? null,
+    placeId: null,
   }
+}
+
+export function getEventLocationInfo(event: Event): EventLocationInfo {
+  const { nome, bairro } = getEventVenue(event)
+  return { nome, bairro }
 }
 
 export function listEventNeighborhoods(

@@ -6,7 +6,7 @@ export interface PlaceDetailViewProps {
   place: Place
   categoryName: string
   tags: Tag[]
-  mapUrl: string
+  mapUrl: string | null
   isFavorite: boolean
   linkCopied: boolean
   onToggleFavorite: () => void
