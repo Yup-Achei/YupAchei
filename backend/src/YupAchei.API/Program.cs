@@ -1,7 +1,10 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using YupAchei.API.Extensions;
 using YupAchei.Domain.Exceptions;
+using YupAchei.Infrastructure.Extensions;
+using YupAchei.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,7 +34,43 @@ builder.Services.AddFrontendCors();
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices();
 
+// Persistência do catálogo: PostgreSQL (Supabase) quando ConnectionStrings:DefaultConnection estiver
+// configurada; caso contrário mantém os repositórios em memória (testes / dev sem banco).
+var usePostgres = builder.Configuration.HasPostgresConnection();
+if (usePostgres)
+{
+    builder.Services.AddYupAcheiPostgres(builder.Configuration);
+}
+
 var app = builder.Build();
+
+if (usePostgres)
+{
+    // Em Development aplica as migrations pendentes e popula o catálogo (seeder idempotente).
+    // Fora de Development, o seed só roda com Database:SeedOnStartup=true; migrations via `dotnet ef database update`.
+    var seedOnStartup = app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:SeedOnStartup");
+    if (app.Environment.IsDevelopment() || seedOnStartup)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<YupAcheiDbContext>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Database");
+
+        if (app.Environment.IsDevelopment())
+        {
+            await dbContext.Database.MigrateAsync();
+        }
+
+        if (seedOnStartup)
+        {
+            await EfCatalogSeeder.SeedAsync(dbContext, logger);
+        }
+    }
+}
+else
+{
+    app.Logger.LogWarning(
+        "ConnectionStrings:DefaultConnection não configurada: usando repositórios em memória. Veja docs/database.md.");
+}
 
 app.UseExceptionHandler(exceptionApp =>
 {
@@ -73,6 +112,6 @@ app.UseOutputCache();
 // Mapeamento automático dos API Controllers arquiteturais
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program;
