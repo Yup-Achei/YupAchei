@@ -3,7 +3,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { listCategories } from '@/features/categories/categories'
-import { DatePicker } from '@/features/events/components/DatePicker'
+import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
 import { filterEvents, listEvents, type Event } from '@/features/events/events'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -11,18 +11,6 @@ import { useInfiniteList } from '@/hooks/useInfiniteList'
 
 /** Eventos por página do feed (múltiplo de 6 para fechar as grades de 1, 2 e 3 colunas). */
 const EVENTS_PAGE_SIZE = 6
-
-const dateShortcuts = [
-  { value: '', label: 'Todas' },
-  { value: 'hoje', label: 'Hoje' },
-  { value: 'fim-de-semana', label: 'Fim de semana' },
-] as const
-
-function chipClassName(active: boolean): string {
-  return active
-    ? 'inline-flex h-8 shrink-0 items-center rounded-full bg-brand px-3.5 text-xs font-bold text-white shadow-xs transition-colors'
-    : 'inline-flex h-8 shrink-0 items-center rounded-full bg-gray-100/90 px-3.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-200/70 hover:text-gray-900'
-}
 
 function formatEventsCount(count: number): string {
   return `${count} ${count === 1 ? 'evento' : 'eventos'}`
@@ -234,23 +222,7 @@ export function EventsPage() {
             </div>
 
             <FilterGroup title="Data" icon={Calendar}>
-              <div className="flex flex-wrap items-center gap-2">
-                {dateShortcuts.map((shortcut) => (
-                  <button
-                    key={shortcut.label}
-                    type="button"
-                    aria-pressed={data === shortcut.value}
-                    onClick={() => replaceParams({ data: shortcut.value })}
-                    className={chipClassName(data === shortcut.value)}
-                  >
-                    {shortcut.label}
-                  </button>
-                ))}
-                <DatePicker
-                  value={data}
-                  onChange={(nextDate) => replaceParams({ data: nextDate })}
-                />
-              </div>
+              <DateFilter value={data} onChange={(nextData) => replaceParams({ data: nextData })} />
             </FilterGroup>
 
             <FilterGroup title="Categorias" icon={Tag}>
