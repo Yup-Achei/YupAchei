@@ -23,6 +23,6 @@ describe('PlaceCard', () => {
       'href',
       '/local/loc-016',
     )
-    expect(screen.getByText('Vila Candelária')).toBeInTheDocument()
+    expect(screen.getByText('Triângulo')).toBeInTheDocument()
   })
 })
