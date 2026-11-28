@@ -1,7 +1,8 @@
-import { Calendar, Heart, MapPin } from 'lucide-react'
+import { Calendar, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { findCategory } from '@/features/categories/categories'
+import { FavoriteCardButton } from '@/features/favorites/components/FavoriteCardButton'
 import { formatEventPrice, formatEventShortDateTime } from '@/features/events/eventFormat'
 import { getEventLocationInfo, type Event } from '@/features/events/events'
 
@@ -36,19 +37,7 @@ export function EventCard({ event }: EventCardProps) {
         </div>
 
         {/* Botão de salvar no canto superior direito */}
-        <div className="absolute top-2.5 right-2.5">
-          <button
-            type="button"
-            aria-label="Salvar favorito"
-            onClick={(clickEvent) => {
-              clickEvent.preventDefault()
-              clickEvent.stopPropagation()
-            }}
-            className="flex size-7 items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-xs backdrop-blur-xs transition-colors hover:bg-white hover:text-brand"
-          >
-            <Heart className="size-3.5" aria-hidden="true" />
-          </button>
-        </div>
+        <FavoriteCardButton tipo="evento" id={event.id} />
 
         {/* Preço no canto inferior esquerdo */}
         <div className="absolute bottom-2.5 left-2.5">

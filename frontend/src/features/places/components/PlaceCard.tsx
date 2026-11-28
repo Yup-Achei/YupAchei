@@ -1,7 +1,8 @@
-import { Clock, Heart, MapPin } from 'lucide-react'
+import { Clock, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { listCategories } from '@/features/categories/categories'
+import { FavoriteCardButton } from '@/features/favorites/components/FavoriteCardButton'
 import { getPlaceOpenStatus } from '@/features/places/openingStatus'
 import type { Place } from '@/features/places/places'
 
@@ -38,19 +39,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
         </div>
 
         {/* Botão de salvar no canto superior direito */}
-        <div className="absolute top-2.5 right-2.5">
-          <button
-            type="button"
-            aria-label="Salvar favorito"
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-            }}
-            className="flex size-7 items-center justify-center rounded-full bg-white/90 text-gray-700 shadow-xs backdrop-blur-xs transition-colors hover:bg-white hover:text-brand sm:size-8"
-          >
-            <Heart className="size-3.5 sm:size-4" aria-hidden="true" />
-          </button>
-        </div>
+        <FavoriteCardButton tipo="local" id={place.id} />
 
         {/* Status aberto/fechado no canto inferior esquerdo */}
         <div className="absolute bottom-2.5 left-2.5">

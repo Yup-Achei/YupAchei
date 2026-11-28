@@ -9,8 +9,8 @@ As cores e a fonte da marca são tokens em `src/index.css` (`@theme`), que geram
 ## 1. Organização dos Diretórios (`src/`)
 
 - **`app/`:** Configuração global do aplicativo (`router.tsx` e `routes.tsx`).
-- **`pages/`:** Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `SearchPage`).
-- **`features/`:** Módulos funcionais do domínio (`categories`, `cities`, `events`, `places`, `tags`), contendo regras de negócio, mapeamentos de ícones/cores e componentes próprios (ex.: `PlaceCard.tsx`, `EventCard.tsx`, `DatePicker.tsx`).
+- **`pages/`:** Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `FavoritesPage`, `SearchPage`).
+- **`features/`:** Módulos funcionais do domínio (`categories`, `cities`, `events`, `favorites`, `places`, `tags`), contendo regras de negócio, mapeamentos de ícones/cores e componentes próprios (ex.: `PlaceCard.tsx`, `EventCard.tsx`, `DatePicker.tsx`).
 - **`components/layout/`:** Casca compartilhada (`AppLayout.tsx`, `CitySelect.tsx`).
 - **`hooks/`:** Hooks reutilizáveis (`useDocumentTitle.ts` para título dinâmico por rota; `useInfiniteList.ts` para paginação em feed com `IntersectionObserver`; `useMediaQuery.ts` para escolher o layout por largura).
 - **`lib/`:** Utilitários sem domínio (`oneOf.ts`).
@@ -70,7 +70,8 @@ Todas as telas subsequentes (Detalhe do Local, Mapa/Busca, Filtros, Eventos) dev
 ### 2.7. Cards de Locais (`PlaceCard.tsx`) & Favoritos
 - Proporção da imagem `aspect-[4/3]` com zoom suave no hover (`group-hover:scale-105`).
 - **Topo esquerdo da imagem:** Badge da categoria (`rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-bold text-brand`).
-- **Topo direito da imagem:** Botão de favorito circular (`size-7 rounded-full bg-white/90`) usando o ícone **`Heart`** (mesmo ícone de coração do menu `Favoritos`).
+- **Topo direito da imagem:** Botão de favorito circular (`FavoriteCardButton`, `size-7 rounded-full bg-white/90`) usando o ícone **`Heart`** (mesmo ícone de coração do menu `Favoritos`); preenchido na cor da marca quando o item está salvo.
+- **Favoritos (provisório, KAN-63):** ficam no `localStorage` do navegador (chave `yupachei:favoritos:v1`) até existir a API (KAN-33). Todo acesso passa por `src/features/favorites/favoritesStore.ts`; telas usam o hook `useFavorites()`. Não sincroniza entre aparelhos e some se os dados do navegador forem limpos.
 - **Base esquerda da imagem:** Status de funcionamento calculado por `getPlaceOpenStatus()` (`src/features/places/openingStatus.ts`) com ponto verde/vermelho.
 - **Rodapé do card:** Bairro com ícone `MapPin` à esquerda e horário do dia com `Clock` à direita.
 

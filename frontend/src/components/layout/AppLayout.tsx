@@ -22,7 +22,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: 'Início', icon: Home, to: '/' },
   { label: 'Eventos', icon: Calendar, to: '/eventos' },
-  { label: 'Favoritos', icon: Heart },
+  { label: 'Favoritos', icon: Heart, to: '/favoritos' },
   { label: 'Yupy AI', icon: Bot },
   { label: 'Seguindo', icon: UserCheck },
   { label: 'Perfil', icon: User },

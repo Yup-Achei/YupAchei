@@ -9,8 +9,8 @@ Este documento complementa o [AGENTS.md](../AGENTS.md) da raiz com diretrizes es
 A estrutura modular em `frontend/src/` organiza a aplicação de forma desacoplada:
 
 - `src/app/`: Configurações globais da aplicação (`router.tsx` e `routes.tsx`).
-- `src/pages/`: Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `SearchPage`).
-- `src/features/`: Módulos de domínio funcional (`categories`, `cities`, `events`, `places`, `tags`), com seus próprios componentes (`PlaceCard.tsx`, `EventCard.tsx`), ícones (`categoryIcons.ts`) e regras (`openingStatus.ts`).
+- `src/pages/`: Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `FavoritesPage`, `SearchPage`).
+- `src/features/`: Módulos de domínio funcional (`categories`, `cities`, `events`, `favorites`, `places`, `tags`), com seus próprios componentes (`PlaceCard.tsx`, `EventCard.tsx`), ícones (`categoryIcons.ts`) e regras (`openingStatus.ts`).
 - `src/components/layout/`: Casca compartilhada (`AppLayout.tsx` e dropdown customizado `CitySelect.tsx`).
 - `src/hooks/`: Hooks utilitários compartilhados (`useDocumentTitle.ts`, `useInfiniteList.ts` e `useMediaQuery.ts`).
 - `src/mocks/`: JSONs de categorias, locais, eventos e tags sincronizados com o Confluence.
@@ -34,7 +34,7 @@ O `template.png` fica no Drive do projeto (não é versionado). Ao criar ou edit
    - Favicon: `public/favicon.svg` usa o ícone oficial do pin da marca.
 3. **Cabeçalho & Navegação Responsiva (`AppLayout.tsx`):**
    - Controles do topo (`CitySelect` e botão `Buscar`) possuem altura idêntica **`h-8` (`32px` / `size-8`)**.
-   - **Mobile (`< 768px`):** Barra fixa inferior (`md:hidden`) com `Início` (`/`), `Eventos` (`/eventos`), `Favoritos`, `Yupy AI`, `Seguindo` e `Perfil` (só os dois primeiros navegam).
+   - **Mobile (`< 768px`):** Barra fixa inferior (`md:hidden`) com `Início` (`/`), `Eventos` (`/eventos`), `Favoritos` (`/favoritos`), `Yupy AI`, `Seguindo` e `Perfil` (só os três primeiros navegam).
    - **Desktop (`>= 768px`):** Barra inferior oculta e navegação renderizada no cabeçalho (`hidden md:flex`).
 4. **Ícone de Favoritos Unificado:**
    - Sempre usar o ícone **`Heart`** (`lucide-react`) tanto na barra de navegação quanto nos botões de salvar dentro dos cards e páginas de detalhe (nunca misturar com `Bookmark`).

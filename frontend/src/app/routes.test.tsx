@@ -51,6 +51,12 @@ describe('rotas', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Agenda Cultural/ })).toBeInTheDocument()
   })
 
+  it('deve abrir a página de favoritos', () => {
+    renderRoute('/favoritos')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Meus Favoritos' })).toBeInTheDocument()
+  })
+
   it('deve abrir a página de busca', () => {
     renderRoute('/busca')
 

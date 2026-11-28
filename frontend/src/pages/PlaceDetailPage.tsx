@@ -11,6 +11,7 @@ import { PlaceDetailMobile } from '@/features/places/components/PlaceDetailMobil
 import type { PlaceDetailViewProps } from '@/features/places/components/placeDetailView'
 import { findPlace } from '@/features/places/places'
 import { findTag, type Tag } from '@/features/tags/tags'
+import { useFavorites } from '@/features/favorites/useFavorites'
 import { useDetailActions } from '@/hooks/useDetailActions'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -22,7 +23,7 @@ const DESKTOP_QUERY = '(min-width: 1024px)'
 export function PlaceDetailPage() {
   const { id = '' } = useParams()
   const place = findPlace(id)
-  const [isFavorite, setIsFavorite] = useState(false)
+  const favorites = useFavorites()
   const { goBack, share, linkCopied } = useDetailActions(place?.nome ?? '')
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
@@ -53,9 +54,9 @@ export function PlaceDetailPage() {
     categoryName: category?.nome ?? 'Local',
     tags,
     mapUrl,
-    isFavorite,
+    isFavorite: favorites.isFavorite('local', place.id),
     linkCopied,
-    onToggleFavorite: () => setIsFavorite((value) => !value),
+    onToggleFavorite: () => favorites.toggleFavorite('local', place.id),
     onShare: share,
     onBack: goBack,
     onOpenPhoto: setPhotoIndex,
