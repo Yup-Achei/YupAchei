@@ -1,7 +1,8 @@
 import { Heart } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 
 import { ContentTypeTabs, type ContentTypeTab } from '@/components/ContentTypeTabs'
+import { EmptyState, type EmptyStateAction } from '@/components/ui/EmptyState'
 import { EventCard } from '@/features/events/components/EventCard'
 import { resolveFavorites, type FavoriteItem } from '@/features/favorites/resolveFavorites'
 import { useFavorites } from '@/features/favorites/useFavorites'
@@ -16,8 +17,14 @@ const emptyMessages: Record<FavoritesTab, string> = {
   eventos: 'Nenhum evento favoritado ainda.',
 }
 
-const actionLink =
-  'rounded-full px-4 py-2 text-xs font-bold transition-colors sm:text-sm'
+const exploreAction: EmptyStateAction = { label: 'Explorar lugares', to: '/' }
+const eventsAction: EmptyStateAction = { label: 'Ver eventos', to: '/eventos' }
+
+const emptyActions: Record<FavoritesTab, EmptyStateAction[]> = {
+  todos: [exploreAction, { ...eventsAction, variant: 'soft' }],
+  lugares: [exploreAction],
+  eventos: [eventsAction],
+}
 
 function formatFavoritesCount(count: number): string {
   return `${count} ${count === 1 ? 'favorito' : 'favoritos'}`
@@ -74,30 +81,12 @@ export function FavoritesPage() {
       />
 
       {visible.length === 0 ? (
-        <section className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-light text-brand">
-            <Heart className="size-6" aria-hidden="true" />
-          </span>
-          <h2 className="text-base font-bold text-gray-900">
-            {items.length === 0 ? 'Você ainda não tem favoritos' : 'Nada por aqui'}
-          </h2>
-          <p className="max-w-xs text-sm text-gray-500">{emptyMessages[activeTab]}</p>
-          <div className="mt-1 flex flex-wrap justify-center gap-2">
-            {activeTab !== 'eventos' && (
-              <Link to="/" className={`${actionLink} bg-brand text-white hover:bg-brand-hover`}>
-                Explorar lugares
-              </Link>
-            )}
-            {activeTab !== 'lugares' && (
-              <Link
-                to="/eventos"
-                className={`${actionLink} bg-brand-light text-brand hover:bg-brand hover:text-white`}
-              >
-                Ver eventos
-              </Link>
-            )}
-          </div>
-        </section>
+        <EmptyState
+          icon={Heart}
+          title={items.length === 0 ? 'Você ainda não tem favoritos' : 'Nada por aqui'}
+          message={emptyMessages[activeTab]}
+          actions={emptyActions[activeTab]}
+        />
       ) : (
         <ul className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
           {visible.map((item) => (

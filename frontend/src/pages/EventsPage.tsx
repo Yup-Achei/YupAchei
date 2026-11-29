@@ -1,7 +1,12 @@
-import { Calendar, MapPin, Search, SlidersHorizontal, Tag } from 'lucide-react'
+import { Calendar, CalendarX, MapPin, Search, SlidersHorizontal, Tag } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 
+import { EmptyState } from '@/components/ui/EmptyState'
+import { LoadMoreIndicator } from '@/components/ui/LoadMoreIndicator'
+import { PageHero } from '@/components/ui/PageHero'
+import { SectionHeader } from '@/components/ui/SectionHeader'
+import { buttonClassName, cardClassName, sectionTitleClassName } from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
 import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
@@ -46,20 +51,16 @@ function EventsFeed({ events, hasActiveFilters, onClearFilters }: EventsFeedProp
 
   if (events.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-gray-200 bg-white px-4 py-10 text-center">
-        <p className="text-sm font-semibold text-gray-600">
-          Nenhum evento encontrado para os filtros selecionados.
-        </p>
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={onClearFilters}
-            className="rounded-full bg-brand-light px-4 py-1.5 text-xs font-bold text-brand transition-colors hover:bg-brand hover:text-white"
-          >
-            Limpar filtros
-          </button>
-        )}
-      </div>
+      <EmptyState
+        icon={CalendarX}
+        title="Nenhum evento encontrado"
+        message="Tente outra data, categoria ou local."
+        actions={
+          hasActiveFilters
+            ? [{ label: 'Limpar filtros', onClick: onClearFilters, variant: 'soft' }]
+            : []
+        }
+      />
     )
   }
 
@@ -73,19 +74,7 @@ function EventsFeed({ events, hasActiveFilters, onClearFilters }: EventsFeedProp
         ))}
       </ul>
 
-      {hasMore && (
-        <div
-          ref={sentinelRef}
-          role="status"
-          className="flex items-center justify-center gap-2 py-4 text-xs font-semibold text-gray-500 sm:text-sm"
-        >
-          <span
-            aria-hidden="true"
-            className="size-4 animate-spin rounded-full border-2 border-brand-light border-t-brand"
-          />
-          Carregando mais eventos...
-        </div>
-      )}
+      {hasMore && <LoadMoreIndicator ref={sentinelRef} label="Carregando mais eventos..." />}
     </>
   )
 }
@@ -149,30 +138,12 @@ export function EventsPage() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
-      {/* Hero da agenda: imagem do evento em destaque com overlay para legibilidade */}
-      <section className="relative flex min-h-[180px] flex-col justify-end overflow-hidden rounded-3xl bg-linear-to-r from-[#1e1b4b] via-[#4c1d95] to-brand px-4 pt-16 pb-4 text-white shadow-lg sm:min-h-[220px] sm:px-6 sm:pb-6 md:min-h-[260px] md:px-8 lg:min-h-[300px] lg:px-10 lg:pb-8">
-        {heroImage && (
-          <img
-            src={heroImage}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 size-full object-cover"
-          />
-        )}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-[#1e1b4b]/55 to-[#4c1d95]/20"
-        />
-
-        <div className="relative z-10">
-          <h1 className="text-xl leading-tight font-extrabold text-white sm:text-2xl md:text-3xl lg:text-4xl">
-            Agenda Cultural: não perca o próximo rolê!
-          </h1>
-          <p className="mt-1 text-sm text-white/90 sm:text-base md:text-lg lg:mt-2">
-            Shows, festivais e experiências imperdíveis em Porto Velho.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Agenda Cultural: não perca o próximo rolê!"
+        subtitle="Shows, festivais e experiências imperdíveis em Porto Velho."
+        image={heroImage}
+        tone="brand"
+      />
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
         {/* Filtros: coluna fixa no desktop; painel recolhível no mobile/tablet */}
@@ -183,7 +154,7 @@ export function EventsPage() {
               aria-expanded={filtersOpen}
               aria-controls={filtersPanelId}
               onClick={() => setFiltersOpen((open) => !open)}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-gray-200/80 bg-white px-4 text-sm font-semibold text-gray-700 shadow-2xs transition-colors hover:text-brand"
+              className={buttonClassName({ variant: 'outline', size: 'md' })}
             >
               <SlidersHorizontal className="size-4" aria-hidden="true" />
               Filtros
@@ -206,10 +177,10 @@ export function EventsPage() {
 
           <div
             id={filtersPanelId}
-            className={`${filtersOpen ? 'flex' : 'hidden'} mt-3 flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-xs lg:mt-0 lg:flex lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+            className={`${filtersOpen ? 'flex' : 'hidden'} ${cardClassName} mt-3 flex-col gap-4 p-4 lg:mt-0 lg:flex lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
           >
             <div className="hidden items-center justify-between lg:flex">
-              <h2 className="text-lg font-bold text-gray-900">Filtros</h2>
+              <h2 className={sectionTitleClassName}>Filtros</h2>
               {hasActiveFilters && (
                 <button
                   type="button"
@@ -262,17 +233,15 @@ export function EventsPage() {
         </aside>
 
         <section aria-labelledby="proximos-eventos" className="flex flex-col gap-3.5">
-          <div className="flex items-baseline justify-between gap-3 px-1">
-            <h2
-              id="proximos-eventos"
-              className="text-base font-bold text-gray-900 sm:text-lg md:text-xl"
-            >
-              Próximos eventos em Porto Velho
-            </h2>
-            <span className="shrink-0 text-xs font-semibold text-gray-500 sm:text-sm">
-              {formatEventsCount(events.length)}
-            </span>
-          </div>
+          <SectionHeader
+            id="proximos-eventos"
+            title="Próximos eventos em Porto Velho"
+            aside={
+              <span className="shrink-0 text-xs font-semibold text-gray-500 sm:text-sm">
+                {formatEventsCount(events.length)}
+              </span>
+            }
+          />
 
           <EventsFeed
             key={searchParams.toString()}

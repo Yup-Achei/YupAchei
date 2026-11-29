@@ -2,11 +2,33 @@ import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
+import { SectionHeader } from '@/components/ui/SectionHeader'
+
 /** Classes de grade no desktop (md+). Strings literais para o Tailwind detectar. */
 const desktopColumns = {
   3: 'md:grid-cols-3',
   4: 'md:grid-cols-4',
 } as const
+
+interface SeeMoreLinkProps {
+  to: string
+  label: string
+  ariaLabel: string
+}
+
+/** Link discreto "Ver mais ›" à direita do título da seção. */
+export function SeeMoreLink({ to, label, ariaLabel }: SeeMoreLinkProps) {
+  return (
+    <Link
+      to={to}
+      className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-gray-500 transition-colors hover:text-brand sm:text-sm"
+      aria-label={ariaLabel}
+    >
+      <span>{label}</span>
+      <ChevronRight className="size-4" aria-hidden="true" />
+    </Link>
+  )
+}
 
 interface HorizontalScrollSectionProps {
   title: string
@@ -30,19 +52,10 @@ export function HorizontalScrollSection({
 }: HorizontalScrollSectionProps) {
   return (
     <section aria-label={title} className="flex flex-col gap-3.5">
-      <div className="flex items-center justify-between px-1">
-        <h2 className="text-base font-bold text-gray-900 sm:text-lg md:text-xl">
-          {title}
-        </h2>
-        <Link
-          to={linkTo}
-          className="flex items-center gap-0.5 text-xs font-semibold text-gray-500 transition-colors hover:text-brand sm:text-sm"
-          aria-label={`${linkLabel}: ${title}`}
-        >
-          <span>{linkLabel}</span>
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      </div>
+      <SectionHeader
+        title={title}
+        aside={<SeeMoreLink to={linkTo} label={linkLabel} ariaLabel={`${linkLabel}: ${title}`} />}
+      />
       <ul
         className={`scroll-brand flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth overscroll-x-contain pt-1 pb-4 [-webkit-overflow-scrolling:touch] sm:gap-4 md:grid md:snap-none md:gap-5 md:overflow-visible md:pb-0 lg:gap-6 ${desktopColumns[columns]}`}
       >

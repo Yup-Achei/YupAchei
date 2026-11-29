@@ -12,6 +12,7 @@ As cores e a fonte da marca são tokens em `src/index.css` (`@theme`), que geram
 - **`pages/`:** Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `FavoritesPage`, `SearchPage`).
 - **`features/`:** Módulos funcionais do domínio (`categories`, `cities`, `events`, `favorites`, `places`, `tags`), contendo regras de negócio, mapeamentos de ícones/cores e componentes próprios (ex.: `PlaceCard.tsx`, `EventCard.tsx`, `DatePicker.tsx`).
 - **`components/layout/`:** Casca compartilhada (`AppLayout.tsx`, `CitySelect.tsx`).
+- **`components/ui/`:** Padrão visual compartilhado (KAN-64): classes de botão (`buttonClassName`: primário, suave, contorno; alturas 32/40/44 px), título de seção, superfícies de card e painel (`styles.ts`), além de `EmptyState` (lista vazia e conteúdo inexistente; `NotFoundState` é um atalho dele), `LoadMoreIndicator` (sentinela do feed), `SectionHeader` e `PageHero` (Home e Eventos).
 - **`hooks/`:** Hooks reutilizáveis (`useDocumentTitle.ts` para título dinâmico por rota; `useInfiniteList.ts` para paginação em feed com `IntersectionObserver`; `useMediaQuery.ts` para escolher o layout por largura).
 - **`lib/`:** Utilitários sem domínio (`oneOf.ts`).
 - **`pwa/`:** Registro do service worker (`registerServiceWorker.ts`).

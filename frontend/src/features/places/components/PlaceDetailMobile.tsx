@@ -5,6 +5,7 @@ import {
   DetailMobileHero,
   LinkCopiedNotice,
 } from '@/components/detail/DetailParts'
+import { sectionTitleClassName } from '@/components/ui/styles'
 import { LazyPlaceMap } from '@/features/places/components/LazyPlaceMap'
 import { OpeningHoursSection } from '@/features/places/components/OpeningHoursSection'
 import { PlaceAddress } from '@/features/places/components/PlaceAddress'
@@ -63,7 +64,7 @@ export function PlaceDetailMobile({
 
         {place.imagens.galeria.length > 0 && (
           <section className="flex flex-col gap-3">
-            <h2 className="text-base font-bold text-gray-900 sm:text-lg">
+            <h2 className={sectionTitleClassName}>
               Fotos
             </h2>
             <ul className="scroll-brand flex gap-3 overflow-x-auto pb-4">

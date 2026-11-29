@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 
+import { sectionTitleClassName } from '@/components/ui/styles'
 import { getTodayWeekday } from '@/features/places/openingStatus'
 import type { Place, Weekday } from '@/features/places/places'
 
@@ -74,7 +75,7 @@ export function OpeningHoursSection({
     >
       <h2
         id="horarios-de-funcionamento"
-        className="text-base font-bold text-gray-900 sm:text-lg"
+        className={sectionTitleClassName}
       >
         Horários de funcionamento
       </h2>

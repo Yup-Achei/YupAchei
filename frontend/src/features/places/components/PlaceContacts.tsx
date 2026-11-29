@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { sectionTitleClassName } from '@/components/ui/styles'
 import type { Contact } from '@/features/places/places'
 
 interface ContactLink {
@@ -65,7 +66,7 @@ export function PlaceContacts({ contact }: { contact: Contact }) {
 
   return (
     <section aria-labelledby="contato" className="flex flex-col gap-3">
-      <h2 id="contato" className="text-base font-bold text-gray-900 sm:text-lg">
+      <h2 id="contato" className={sectionTitleClassName}>
         Contato
       </h2>
       <ul className="flex flex-col gap-2">

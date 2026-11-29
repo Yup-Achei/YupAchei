@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Ticket } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { buttonClassName, sectionTitleClassName } from '@/components/ui/styles'
 import { formatEventPrice, formatEventSchedule } from '@/features/events/eventFormat'
 import type { Event, EventVenue } from '@/features/events/events'
 
@@ -48,14 +49,14 @@ export function EventVenueLine({ venue }: { venue: EventVenue }) {
 export function EventTicket({ event }: { event: Event }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-base font-bold text-gray-900 lg:text-lg">Ingresso</h2>
+      <h2 className={sectionTitleClassName}>Ingresso</h2>
       <p className="text-sm font-semibold text-gray-700">{formatEventPrice(event)}</p>
       {event.linkIngresso && (
         <a
           href={event.linkIngresso}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-11 items-center justify-center gap-2 rounded-full bg-brand text-sm font-bold text-white shadow-md transition-colors hover:bg-brand-hover"
+          className={`${buttonClassName({ size: 'lg' })} w-full`}
         >
           <Ticket className="size-4" aria-hidden="true" />
           Garantir ingresso
@@ -69,7 +70,7 @@ export function EventTicket({ event }: { event: Event }) {
 export function EventSchedule({ event }: { event: Event }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-base font-bold text-gray-900 lg:text-lg">Quando</h2>
+      <h2 className={sectionTitleClassName}>Quando</h2>
       <p className="flex items-start gap-2 text-sm font-semibold text-gray-700">
         <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
         {formatEventSchedule(event)}
