@@ -83,6 +83,7 @@ export function PlaceDetailMobile({
                       src={src}
                       alt={`Foto ${index + 1} de ${place.nome}`}
                       loading="lazy"
+                      decoding="async"
                       className="size-full object-cover"
                     />
                   </button>

@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { LoadMoreIndicator } from '@/components/ui/LoadMoreIndicator'
 import { PageHero } from '@/components/ui/PageHero'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { cardClassName } from '@/components/ui/styles'
+import { cardClassName, cardGridClassName, pageClassName } from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
 import {
   getCategoryIcon,
@@ -125,7 +125,7 @@ export function HomePage() {
   const outdoor = selectOutdoor(places)
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8 md:gap-10 lg:gap-12">
+    <div className={pageClassName}>
       <PageHero
         title="O que você procura hoje?"
         subtitle="Descubra lugares, festas e eventos em Porto Velho."
@@ -265,7 +265,7 @@ export function HomePage() {
           aside={<SeeMoreLink to="/busca" label="Ver mais" ariaLabel="Ver mais locais" />}
         />
 
-        <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 sm:gap-4 md:grid-cols-3 md:gap-5 lg:gap-6">
+        <div className={cardGridClassName}>
           {visiblePlaces.map((place) => (
             <PlaceCard key={place.id} place={place} />
           ))}

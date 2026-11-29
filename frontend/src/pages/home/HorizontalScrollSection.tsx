@@ -57,7 +57,7 @@ export function HorizontalScrollSection({
         aside={<SeeMoreLink to={linkTo} label={linkLabel} ariaLabel={`${linkLabel}: ${title}`} />}
       />
       <ul
-        className={`scroll-brand flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth overscroll-x-contain pt-1 pb-4 [-webkit-overflow-scrolling:touch] sm:gap-4 md:grid md:snap-none md:gap-5 md:overflow-visible md:pb-0 lg:gap-6 ${desktopColumns[columns]}`}
+        className={`scroll-brand flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth overscroll-x-contain pt-1 pb-4 [-webkit-overflow-scrolling:touch] sm:gap-4 md:grid md:snap-none md:gap-5 md:overflow-visible md:pb-0 ${desktopColumns[columns]}`}
       >
         {children}
       </ul>

@@ -46,6 +46,16 @@ export function buttonClassName({
   return `${buttonBase} ${buttonVariants[variant]} ${sizeClass}`
 }
 
+/** Pilha vertical das telas de lista: 24px entre seções no celular, 32px a partir do sm (KAN-66). */
+export const pageClassName = 'flex flex-col gap-6 sm:gap-8'
+
+/**
+ * Grade de cards: 1 coluna, 2 a partir de 480px e 3 no tablet; espaço de 14 → 16 → 20px.
+ * Telas com mais colunas acrescentam só as delas (ex.: `lg:grid-cols-4`).
+ */
+export const cardGridClassName =
+  'grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 sm:gap-4 md:grid-cols-3 md:gap-5'
+
 /** Título de seção (h2): 16px no celular, 18px a partir do sm. */
 export const sectionTitleClassName = 'text-base font-bold text-gray-900 sm:text-lg'
 
