@@ -84,5 +84,6 @@ describe('PlaceDetailPage no desktop', () => {
     fireEvent.click(button)
 
     expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(button.querySelector('svg')).toHaveClass('animate-pop')
   })
 })

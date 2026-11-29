@@ -177,7 +177,7 @@ export function EventsPage() {
 
           <div
             id={filtersPanelId}
-            className={`${filtersOpen ? 'flex' : 'hidden'} ${cardClassName} mt-3 flex-col gap-4 p-4 lg:mt-0 lg:flex lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+            className={`${filtersOpen ? 'flex animate-slide-down' : 'hidden'} ${cardClassName} mt-3 flex-col gap-4 p-4 lg:mt-0 lg:flex lg:border-0 lg:bg-transparent lg:p-0 lg:animate-none lg:shadow-none`}
           >
             <div className="hidden items-center justify-between lg:flex">
               <h2 className={sectionTitleClassName}>Filtros</h2>

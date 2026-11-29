@@ -2,6 +2,7 @@ import { ChevronLeft, Heart, MapPin, Share2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { buttonClassName, panelClassName } from '@/components/ui/styles'
+import { usePopAnimation } from '@/hooks/usePopAnimation'
 
 /** Peças comuns às telas de detalhe (local e evento), no celular e no desktop. */
 
@@ -17,13 +18,29 @@ interface FavoriteProps {
   onToggleFavorite: () => void
 }
 
-function HeartIcon({ isFavorite }: { isFavorite: boolean }) {
+function HeartIcon({ isFavorite, className = '' }: { isFavorite: boolean; className?: string }) {
   return (
     <Heart
-      className={`size-4 ${isFavorite ? 'fill-brand text-brand' : ''}`}
+      className={`size-4 ${isFavorite ? 'fill-brand text-brand' : ''} ${className}`}
       aria-hidden="true"
     />
   )
+}
+
+/** Favoritar com o "pulo" do coração só ao salvar (KAN-65). */
+function useFavoriteToggle({ isFavorite, onToggleFavorite }: FavoriteProps) {
+  const { popClassName, pop, onAnimationEnd } = usePopAnimation()
+
+  return {
+    popClassName,
+    onAnimationEnd,
+    toggle: () => {
+      if (!isFavorite) {
+        pop()
+      }
+      onToggleFavorite()
+    },
+  }
 }
 
 export function DetailBackButton({ onBack }: { onBack: () => void }) {
@@ -58,6 +75,8 @@ export function DetailDesktopHeader({
   onToggleFavorite,
   onShare,
 }: DetailDesktopHeaderProps) {
+  const favorite = useFavoriteToggle({ isFavorite, onToggleFavorite })
+
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-3">
@@ -83,10 +102,11 @@ export function DetailDesktopHeader({
         <button
           type="button"
           aria-pressed={isFavorite}
-          onClick={onToggleFavorite}
+          onClick={favorite.toggle}
+          onAnimationEnd={favorite.onAnimationEnd}
           className={secondaryButton}
         >
-          <HeartIcon isFavorite={isFavorite} />
+          <HeartIcon isFavorite={isFavorite} className={favorite.popClassName} />
           Favoritar
         </button>
         <button type="button" onClick={onShare} className={secondaryButton}>
@@ -131,6 +151,8 @@ export function DetailMobileHero({
   onBack,
   onOpenPhoto,
 }: DetailMobileHeroProps) {
+  const favorite = useFavoriteToggle({ isFavorite, onToggleFavorite })
+
   return (
     <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-gray-100 shadow-lg sm:aspect-[16/7]">
       <img src={image} alt="" fetchPriority="high" className="size-full object-cover" />
@@ -155,10 +177,11 @@ export function DetailMobileHero({
           type="button"
           aria-label="Favoritar"
           aria-pressed={isFavorite}
-          onClick={onToggleFavorite}
+          onClick={favorite.toggle}
+          onAnimationEnd={favorite.onAnimationEnd}
           className={heroButton}
         >
-          <HeartIcon isFavorite={isFavorite} />
+          <HeartIcon isFavorite={isFavorite} className={favorite.popClassName} />
         </button>
         <button type="button" aria-label="Compartilhar" onClick={onShare} className={heroButton}>
           <Share2 className="size-4" aria-hidden="true" />
@@ -199,13 +222,19 @@ export function DetailMapLink({ mapUrl }: { mapUrl: string }) {
 
 /** Botão grande do fim da tela no celular. */
 export function DetailFavoriteButton({ isFavorite, onToggleFavorite }: FavoriteProps) {
+  const favorite = useFavoriteToggle({ isFavorite, onToggleFavorite })
+
   return (
     <button
       type="button"
-      onClick={onToggleFavorite}
+      onClick={favorite.toggle}
+      onAnimationEnd={favorite.onAnimationEnd}
       className={`${buttonClassName({ variant: isFavorite ? 'soft' : 'primary', size: 'lg' })} w-full`}
     >
-      <Heart className={`size-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
+      <Heart
+        className={`size-4 ${isFavorite ? 'fill-current' : ''} ${favorite.popClassName}`}
+        aria-hidden="true"
+      />
       {isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
     </button>
   )

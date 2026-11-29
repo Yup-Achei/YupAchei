@@ -1,6 +1,7 @@
 import { Calendar, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { FadeInImage } from '@/components/ui/FadeInImage'
 import { listCardClassName } from '@/components/ui/styles'
 import { findCategory } from '@/features/categories/categories'
 import { FavoriteCardButton } from '@/features/favorites/components/FavoriteCardButton'
@@ -21,13 +22,15 @@ export function EventCard({ event }: EventCardProps) {
     <Link
       to={`/evento/${event.id}`}
       aria-label={event.titulo}
-      className={listCardClassName}
+      className={`${listCardClassName} animate-fade-up`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
-        <img
+        <FadeInImage
           src={event.imagem}
           alt=""
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover group-hover:scale-105"
         />
 
         {/* Categoria no canto superior esquerdo */}

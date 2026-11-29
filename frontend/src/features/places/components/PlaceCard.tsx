@@ -1,6 +1,7 @@
 import { Clock, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { FadeInImage } from '@/components/ui/FadeInImage'
 import { listCardClassName } from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
 import { FavoriteCardButton } from '@/features/favorites/components/FavoriteCardButton'
@@ -23,13 +24,15 @@ export function PlaceCard({ place }: PlaceCardProps) {
     <Link
       to={`/local/${place.id}`}
       aria-label={place.nome}
-      className={listCardClassName}
+      className={`${listCardClassName} animate-fade-up`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
-        <img
+        <FadeInImage
           src={place.imagens.principal}
           alt=""
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover group-hover:scale-105"
         />
 
         {/* Categoria no canto superior esquerdo */}
