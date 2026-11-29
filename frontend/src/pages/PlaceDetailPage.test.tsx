@@ -228,13 +228,16 @@ describe('PlaceDetailPage', () => {
     )
 
     expect(heart).toHaveAttribute('aria-pressed', 'true')
-    expect(
-      screen.getByRole('button', { name: 'Remover dos favoritos' }),
-    ).toBeInTheDocument()
+    const bottomButton = screen.getByRole('button', { name: 'Remover dos favoritos' })
+    // O coração "pula" só ao salvar e a classe sai no fim da animação.
+    expect(bottomButton.querySelector('svg')).toHaveClass('animate-pop')
+    fireEvent.animationEnd(bottomButton)
+    expect(bottomButton.querySelector('svg')).not.toHaveClass('animate-pop')
 
     fireEvent.click(heart)
 
     expect(heart).toHaveAttribute('aria-pressed', 'false')
+    expect(heart.querySelector('svg')).not.toHaveClass('animate-pop')
     expect(
       screen.getByRole('button', { name: 'Adicionar aos favoritos' }),
     ).toBeInTheDocument()

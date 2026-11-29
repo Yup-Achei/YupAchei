@@ -17,6 +17,24 @@ if (!HTMLDialogElement.prototype.showModal) {
   }
 }
 
+// O jsdom não tem AnimationEvent; sem ele o React escuta só "webkitAnimationEnd" e o
+// onAnimationEnd (pulo do coração, KAN-65) nunca dispara nos testes.
+if (typeof window.AnimationEvent === 'undefined') {
+  class AnimationEventPolyfill extends Event {
+    readonly animationName: string
+    readonly elapsedTime: number
+    readonly pseudoElement: string
+
+    constructor(type: string, init: AnimationEventInit = {}) {
+      super(type, init)
+      this.animationName = init.animationName ?? ''
+      this.elapsedTime = init.elapsedTime ?? 0
+      this.pseudoElement = init.pseudoElement ?? ''
+    }
+  }
+  window.AnimationEvent = AnimationEventPolyfill as typeof AnimationEvent
+}
+
 // O jsdom não implementa scrollTo; o roteador o chama a cada troca de tela.
 window.scrollTo = () => {}
 

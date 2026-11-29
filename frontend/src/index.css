@@ -7,6 +7,42 @@
   --color-brand-hover: #722fe0;
   --color-brand-light: #f3ebff;
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /*
+   * Animações (KAN-65). Viram utilitários: animate-fade-up, animate-fade-in, animate-slide-down, animate-pop.
+   * `backwards` aplica o estado inicial só até começar e depois solta o elemento: o hover dos
+   * cards (translate) continua funcionando depois da entrada.
+   */
+  --animate-fade-up: fade-up 250ms ease-out backwards;
+  --animate-fade-in: fade-in 200ms ease-out backwards;
+  --animate-slide-down: slide-down 200ms ease-out backwards;
+  --animate-pop: pop 300ms ease-out;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes pop {
+    50% {
+      transform: scale(1.3);
+    }
+  }
 }
 
 @layer utilities {
@@ -71,5 +107,17 @@
   ::selection {
     background-color: var(--color-brand);
     color: #fff;
+  }
+}
+
+/* Quem pede menos movimento no sistema não vê animações nem transições (KAN-65). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

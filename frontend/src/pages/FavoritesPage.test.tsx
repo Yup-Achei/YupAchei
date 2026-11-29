@@ -102,10 +102,11 @@ describe('FavoritesPage', () => {
 
     // O clique no coração não abre o detalhe.
     expect(router.state.location.pathname).toBe('/eventos')
-    expect(within(card).getByRole('button', { name: 'Remover dos favoritos' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    const savedButton = within(card).getByRole('button', { name: 'Remover dos favoritos' })
+    expect(savedButton).toHaveAttribute('aria-pressed', 'true')
+    expect(savedButton.querySelector('svg')).toHaveClass('animate-pop')
+    fireEvent.animationEnd(savedButton)
+    expect(savedButton.querySelector('svg')).not.toHaveClass('animate-pop')
 
     fireEvent.click(screen.getAllByRole('link', { name: 'Favoritos' })[0])
 

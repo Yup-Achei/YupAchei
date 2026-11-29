@@ -8,7 +8,7 @@ import {
   UserCheck,
   type LucideIcon,
 } from 'lucide-react'
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { CitySelect } from '@/components/layout/CitySelect'
 
@@ -29,6 +29,8 @@ const navItems: NavItem[] = [
 ]
 
 export function AppLayout() {
+  const location = useLocation()
+
   return (
     <div className="flex min-h-dvh flex-col bg-gray-50/50 text-gray-900">
       {/* Cabeçalho do App / PWA */}
@@ -135,7 +137,11 @@ export function AppLayout() {
 
       {/* Conteúdo Principal: o padding fica fora do max-w, igual ao cabeçalho */}
       <main className="w-full flex-1 px-4 py-4 pb-24 sm:px-6 sm:py-6 md:pb-12 lg:px-8 lg:py-8">
-        <div className="mx-auto w-full max-w-4xl lg:max-w-6xl xl:max-w-7xl">
+        {/* A chave pelo caminho reinicia a entrada suave a cada troca de tela (não a cada filtro). */}
+        <div
+          key={location.pathname}
+          className="mx-auto w-full max-w-4xl animate-fade-in lg:max-w-6xl xl:max-w-7xl"
+        >
           <Outlet />
         </div>
       </main>

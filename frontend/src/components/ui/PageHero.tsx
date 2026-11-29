@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { FadeInImage } from '@/components/ui/FadeInImage'
+
 interface PageHeroProps {
   title: string
   subtitle: string
@@ -45,10 +47,11 @@ export function PageHero({
       className={`relative flex flex-col justify-end overflow-hidden rounded-3xl px-4 pb-4 text-white shadow-lg sm:px-6 sm:pb-6 md:px-8 lg:px-10 lg:pb-8 ${colors.background} ${sizeClassName[size]}`}
     >
       {image && (
-        <img
+        <FadeInImage
           src={image}
           alt=""
           aria-hidden="true"
+          fetchPriority="high"
           className="absolute inset-0 size-full object-cover"
         />
       )}
