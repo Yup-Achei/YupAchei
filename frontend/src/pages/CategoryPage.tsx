@@ -14,8 +14,10 @@ import {
 import { ContentTypeTabs } from '@/components/ContentTypeTabs'
 import { NotFoundState } from '@/components/NotFoundState'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { FadeInImage } from '@/components/ui/FadeInImage'
 import { LoadMoreIndicator } from '@/components/ui/LoadMoreIndicator'
 import { SectionHeader } from '@/components/ui/SectionHeader'
+import { cardGridClassName, pageClassName } from '@/components/ui/styles'
 import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
 import {
@@ -183,12 +185,12 @@ function PlacesSection({ places, showHeading }: PlacesSectionProps) {
       )}
 
       {places.length === 0 ? (
-        <p className="px-0.5 text-sm text-gray-500">
+        <p className="px-1 text-sm text-gray-500">
           Nenhum local encontrado para este bairro.
         </p>
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 sm:gap-4 md:grid-cols-3">
+          <ul className={cardGridClassName}>
             {visible.map((place) => (
               <li key={place.id}>
                 <PlaceCard place={place} />
@@ -216,11 +218,11 @@ function EventsSection({ events, showHeading }: EventsSectionProps) {
       )}
 
       {events.length === 0 ? (
-        <p className="px-0.5 text-sm text-gray-500">
+        <p className="px-1 text-sm text-gray-500">
           Nenhum evento encontrado para os filtros selecionados.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 sm:gap-4 md:grid-cols-3">
+        <ul className={cardGridClassName}>
           {events.map((event) => (
             <li key={event.id}>
               <EventCard event={event} />
@@ -335,15 +337,16 @@ export function CategoryPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className={pageClassName}>
       {/* Mini-Hero temático da categoria */}
       <header className="relative flex items-center justify-between gap-3 overflow-hidden rounded-3xl bg-linear-to-r from-[#1e1b4b] via-[#4c1d95] to-brand px-4 py-4 text-white shadow-md sm:px-6 sm:py-5">
         {coverImage && (
-          <img
+          <FadeInImage
             src={coverImage}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 size-full object-cover opacity-25 grayscale"
+            fetchPriority="high"
+            className="absolute inset-0 size-full object-cover grayscale data-[loaded=true]:opacity-25"
           />
         )}
         <div

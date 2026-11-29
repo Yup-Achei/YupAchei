@@ -57,6 +57,7 @@ export function PlacePhotoMosaic({
           <img
             src={src}
             alt={`Foto ${index + 1} de ${place.nome}`}
+            decoding="async"
             className="size-full object-cover"
           />
         </button>

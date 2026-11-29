@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 
 import { ContentTypeTabs, type ContentTypeTab } from '@/components/ContentTypeTabs'
 import { EmptyState, type EmptyStateAction } from '@/components/ui/EmptyState'
+import { cardGridClassName, pageClassName } from '@/components/ui/styles'
 import { EventCard } from '@/features/events/components/EventCard'
 import { resolveFavorites, type FavoriteItem } from '@/features/favorites/resolveFavorites'
 import { useFavorites } from '@/features/favorites/useFavorites'
@@ -65,7 +66,7 @@ export function FavoritesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6">
+    <div className={pageClassName}>
       <header className="flex items-end justify-between gap-3 px-1">
         <h1 className="text-2xl font-extrabold text-brand sm:text-3xl">Meus Favoritos</h1>
         <span className="pb-1 text-xs font-semibold text-gray-500 sm:text-sm">
@@ -88,7 +89,7 @@ export function FavoritesPage() {
           actions={emptyActions[activeTab]}
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+        <ul className={`${cardGridClassName} lg:grid-cols-4`}>
           {visible.map((item) => (
             <li key={`${item.tipo}-${item.id}`}>
               {item.tipo === 'local' ? <PlaceCard place={item.place} /> : <EventCard event={item.event} />}

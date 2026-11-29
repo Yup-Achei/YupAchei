@@ -6,7 +6,13 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { LoadMoreIndicator } from '@/components/ui/LoadMoreIndicator'
 import { PageHero } from '@/components/ui/PageHero'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import { buttonClassName, cardClassName, sectionTitleClassName } from '@/components/ui/styles'
+import {
+  buttonClassName,
+  cardClassName,
+  cardGridClassName,
+  pageClassName,
+  sectionTitleClassName,
+} from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
 import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
@@ -66,7 +72,7 @@ function EventsFeed({ events, hasActiveFilters, onClearFilters }: EventsFeedProp
 
   return (
     <>
-      <ul className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+      <ul className={`${cardGridClassName} lg:grid-cols-2 xl:grid-cols-3`}>
         {visible.map((event) => (
           <li key={event.id}>
             <EventCard event={event} />
@@ -137,7 +143,7 @@ export function EventsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 sm:gap-8">
+    <div className={pageClassName}>
       <PageHero
         title="Agenda Cultural: não perca o próximo rolê!"
         subtitle="Shows, festivais e experiências imperdíveis em Porto Velho."
