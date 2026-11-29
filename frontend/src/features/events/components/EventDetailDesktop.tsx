@@ -2,7 +2,7 @@ import {
   DetailBackButton,
   DetailDesktopHeader,
   detailCard,
-  LinkCopiedNotice,
+  ShareNotice,
 } from '@/components/detail/DetailParts'
 import { sectionTitleClassName } from '@/components/ui/styles'
 import {
@@ -23,7 +23,7 @@ export function EventDetailDesktop({
   tags,
   mapUrl,
   isFavorite,
-  linkCopied,
+  shareStatus,
   onToggleFavorite,
   onShare,
   onBack,
@@ -43,7 +43,7 @@ export function EventDetailDesktop({
         onShare={onShare}
       />
 
-      <LinkCopiedNotice show={linkCopied} />
+      <ShareNotice status={shareStatus} />
 
       {/* Evento tem uma foto só: ocupa o topo inteiro, como o mosaico do local sem galeria. */}
       <section aria-label="Foto" className="relative isolate h-96 overflow-hidden rounded-3xl">

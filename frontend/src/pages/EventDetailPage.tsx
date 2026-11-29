@@ -25,7 +25,7 @@ export function EventDetailPage() {
   const favorites = useFavorites()
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
-  const { goBack, share, linkCopied } = useDetailActions(event?.titulo ?? '', '/eventos')
+  const { goBack, share, shareStatus } = useDetailActions(event?.titulo ?? '', '/eventos')
 
   useDocumentTitle(event?.titulo ?? 'Evento não encontrado')
 
@@ -52,7 +52,7 @@ export function EventDetailPage() {
       .filter((tag): tag is Tag => tag !== null),
     mapUrl: buildMapUrl(venue.coordenadas),
     isFavorite: favorites.isFavorite('evento', event.id),
-    linkCopied,
+    shareStatus,
     onToggleFavorite: () => favorites.toggleFavorite('evento', event.id),
     onShare: share,
     onBack: goBack,

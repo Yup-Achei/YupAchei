@@ -2,7 +2,7 @@ import {
   DetailBackButton,
   DetailDesktopHeader,
   detailCard,
-  LinkCopiedNotice,
+  ShareNotice,
 } from '@/components/detail/DetailParts'
 import { sectionTitleClassName } from '@/components/ui/styles'
 import { LazyPlaceMap } from '@/features/places/components/LazyPlaceMap'
@@ -20,7 +20,7 @@ export function PlaceDetailDesktop({
   tags,
   mapUrl,
   isFavorite,
-  linkCopied,
+  shareStatus,
   onToggleFavorite,
   onShare,
   onBack,
@@ -40,7 +40,7 @@ export function PlaceDetailDesktop({
         onShare={onShare}
       />
 
-      <LinkCopiedNotice show={linkCopied} />
+      <ShareNotice status={shareStatus} />
 
       <PlacePhotoMosaic place={place} onOpenPhoto={onOpenPhoto} />
 

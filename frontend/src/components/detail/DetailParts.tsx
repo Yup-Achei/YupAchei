@@ -2,6 +2,7 @@ import { ChevronLeft, Heart, MapPin, Share2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { buttonClassName, panelClassName } from '@/components/ui/styles'
+import type { ShareStatus } from '@/hooks/useDetailActions'
 import { usePopAnimation } from '@/hooks/usePopAnimation'
 
 /** Peças comuns às telas de detalhe (local e evento), no celular e no desktop. */
@@ -118,8 +119,9 @@ export function DetailDesktopHeader({
   )
 }
 
-export function LinkCopiedNotice({ show }: { show: boolean }) {
-  if (!show) {
+/** Aviso do compartilhar: link copiado ou, sem como copiar, o link para copiar à mão. */
+export function ShareNotice({ status }: { status: ShareStatus }) {
+  if (status.kind === 'idle') {
     return null
   }
 
@@ -128,7 +130,13 @@ export function LinkCopiedNotice({ show }: { show: boolean }) {
       role="status"
       className="rounded-xl bg-brand-light px-3 py-2 text-center text-xs font-semibold text-brand"
     >
-      Link copiado para a área de transferência.
+      {status.kind === 'copied' ? (
+        'Link copiado para a área de transferência.'
+      ) : (
+        <>
+          Copie o link: <span className="break-all select-all">{status.url}</span>
+        </>
+      )}
     </p>
   )
 }

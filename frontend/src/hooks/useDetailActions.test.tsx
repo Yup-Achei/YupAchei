@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useDetailActions } from '@/hooks/useDetailActions'
 
 function DetailStub() {
-  const { goBack, share, linkCopied } = useDetailActions('Título do detalhe', '/inicio')
+  const { goBack, share, shareStatus } = useDetailActions('Título do detalhe', '/inicio')
 
   return (
     <>
@@ -15,7 +15,8 @@ function DetailStub() {
       <button type="button" onClick={share}>
         Compartilhar
       </button>
-      {linkCopied && <p role="status">copiado</p>}
+      {shareStatus.kind === 'copied' && <p role="status">copiado</p>}
+      {shareStatus.kind === 'manual' && <p role="status">manual {shareStatus.url}</p>}
     </>
   )
 }
@@ -36,7 +37,19 @@ describe('useDetailActions', () => {
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'share')
     Reflect.deleteProperty(navigator, 'clipboard')
+    Reflect.deleteProperty(document, 'execCommand')
   })
+
+  function mockExecCommand(result: boolean | Error) {
+    const execCommand = vi.fn(() => {
+      if (result instanceof Error) {
+        throw result
+      }
+      return result
+    })
+    Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true })
+    return execCommand
+  }
 
   it('aberto direto pela URL, volta para a rota de fallback', () => {
     const router = renderStub(['/detalhe'])
@@ -87,5 +100,54 @@ describe('useDetailActions', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('copiado')
     expect(writeText).toHaveBeenCalledWith(window.location.href)
+  })
+
+  it('se a folha falhar (não cancelada), copia o link', async () => {
+    const share = vi.fn(() => Promise.reject(new DOMException('negado', 'NotAllowedError')))
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    renderStub(['/detalhe'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('copiado')
+    expect(writeText).toHaveBeenCalledWith(window.location.href)
+  })
+
+  it('sem área de transferência (http pelo IP no celular), copia pelo modo antigo', async () => {
+    const execCommand = mockExecCommand(true)
+    renderStub(['/detalhe'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('copiado')
+    expect(execCommand).toHaveBeenCalledWith('copy')
+    // O campo temporário usado para copiar não fica na página.
+    expect(document.querySelector('textarea')).toBeNull()
+  })
+
+  it('se a área de transferência recusar, tenta o modo antigo', async () => {
+    const writeText = vi.fn(() => Promise.reject(new Error('negado')))
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const execCommand = mockExecCommand(true)
+    renderStub(['/detalhe'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('copiado')
+    expect(execCommand).toHaveBeenCalledWith('copy')
+  })
+
+  it.each([
+    ['o modo antigo não copia', false],
+    ['o modo antigo dá erro', new Error('sem suporte')],
+  ])('mostra o link para copiar à mão quando %s', async (_caso, result) => {
+    mockExecCommand(result)
+    renderStub(['/detalhe'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(`manual ${window.location.href}`)
   })
 })

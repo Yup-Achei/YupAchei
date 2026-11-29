@@ -3,7 +3,7 @@ import {
   DetailMapLink,
   DetailMobileCard,
   DetailMobileHero,
-  LinkCopiedNotice,
+  ShareNotice,
 } from '@/components/detail/DetailParts'
 import { sectionTitleClassName } from '@/components/ui/styles'
 import { LazyPlaceMap } from '@/features/places/components/LazyPlaceMap'
@@ -20,7 +20,7 @@ export function PlaceDetailMobile({
   tags,
   mapUrl,
   isFavorite,
-  linkCopied,
+  shareStatus,
   onToggleFavorite,
   onShare,
   onBack,
@@ -39,7 +39,7 @@ export function PlaceDetailMobile({
       />
 
       <DetailMobileCard>
-        <LinkCopiedNotice show={linkCopied} />
+        <ShareNotice status={shareStatus} />
 
         <section className="flex flex-col gap-3">
           <h1 className="text-xl leading-tight font-extrabold text-gray-900 sm:text-2xl">
