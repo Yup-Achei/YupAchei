@@ -1,6 +1,7 @@
 import { Calendar, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { listCardClassName } from '@/components/ui/styles'
 import { findCategory } from '@/features/categories/categories'
 import { FavoriteCardButton } from '@/features/favorites/components/FavoriteCardButton'
 import { formatEventPrice, formatEventShortDateTime } from '@/features/events/eventFormat'
@@ -20,7 +21,7 @@ export function EventCard({ event }: EventCardProps) {
     <Link
       to={`/evento/${event.id}`}
       aria-label={event.titulo}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className={listCardClassName}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
         <img

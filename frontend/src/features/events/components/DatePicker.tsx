@@ -1,6 +1,8 @@
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { buttonClassName } from '@/components/ui/styles'
+
 interface DatePickerProps {
   value: string
   onChange: (nextDate: string) => void
@@ -162,7 +164,7 @@ export function DatePicker({ value, onChange }: DatePickerProps) {
                 type="button"
                 aria-label="Mês anterior"
                 onClick={() => shiftMonth(-1)}
-                className="flex size-7 items-center justify-center rounded-full border border-gray-100 text-gray-600 transition-colors hover:border-brand/40 hover:bg-brand-light hover:text-brand"
+                className={buttonClassName({ variant: 'outline', size: 'sm', iconOnly: true })}
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </button>
@@ -170,7 +172,7 @@ export function DatePicker({ value, onChange }: DatePickerProps) {
                 type="button"
                 aria-label="Próximo mês"
                 onClick={() => shiftMonth(1)}
-                className="flex size-7 items-center justify-center rounded-full border border-gray-100 text-gray-600 transition-colors hover:border-brand/40 hover:bg-brand-light hover:text-brand"
+                className={buttonClassName({ variant: 'outline', size: 'sm', iconOnly: true })}
               >
                 <ChevronRight className="size-4" aria-hidden="true" />
               </button>
@@ -233,7 +235,7 @@ export function DatePicker({ value, onChange }: DatePickerProps) {
             <button
               type="button"
               onClick={() => selectDate(todayIso)}
-              className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand transition-colors hover:bg-brand hover:text-white"
+              className={buttonClassName({ variant: 'soft', size: 'sm' })}
             >
               Hoje
             </button>

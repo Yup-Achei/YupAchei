@@ -4,6 +4,7 @@ import {
   detailCard,
   LinkCopiedNotice,
 } from '@/components/detail/DetailParts'
+import { sectionTitleClassName } from '@/components/ui/styles'
 import { LazyPlaceMap } from '@/features/places/components/LazyPlaceMap'
 import { OpeningHoursSection } from '@/features/places/components/OpeningHoursSection'
 import { PlaceAddress } from '@/features/places/components/PlaceAddress'
@@ -52,7 +53,7 @@ export function PlaceDetailDesktop({
           <PlaceTagList tags={tags} />
 
           <section className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold text-gray-900">Como chegar</h2>
+            <h2 className={sectionTitleClassName}>Como chegar</h2>
             <LazyPlaceMap
               coordenadas={place.coordenadas}
               label={`Mapa de ${place.nome}`}

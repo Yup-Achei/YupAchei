@@ -94,9 +94,7 @@ describe('EventsPage', () => {
   it('avisa quando nenhum evento atende aos filtros', () => {
     renderEventsPage('/eventos?local=inexistente')
 
-    expect(
-      screen.getByText('Nenhum evento encontrado para os filtros selecionados.'),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Nenhum evento encontrado' })).toBeInTheDocument()
     expect(screen.getByText('0 eventos')).toBeInTheDocument()
 
     const clearButtons = screen.getAllByRole('button', { name: 'Limpar filtros' })

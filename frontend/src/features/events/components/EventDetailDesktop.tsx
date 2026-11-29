@@ -4,6 +4,7 @@ import {
   detailCard,
   LinkCopiedNotice,
 } from '@/components/detail/DetailParts'
+import { sectionTitleClassName } from '@/components/ui/styles'
 import {
   EventMeta,
   EventOrganizer,
@@ -66,7 +67,7 @@ export function EventDetailDesktop({
 
           {venue.coordenadas && (
             <section className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold text-gray-900">Como chegar</h2>
+              <h2 className={sectionTitleClassName}>Como chegar</h2>
               <LazyPlaceMap
                 coordenadas={venue.coordenadas}
                 label={`Mapa de ${venue.nome}`}

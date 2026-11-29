@@ -1,15 +1,16 @@
 import { ChevronLeft, Heart, MapPin, Share2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { buttonClassName, panelClassName } from '@/components/ui/styles'
+
 /** Peças comuns às telas de detalhe (local e evento), no celular e no desktop. */
 
-const secondaryButton =
-  'flex h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-5 text-sm font-bold text-gray-700 transition-colors hover:bg-brand-light hover:text-brand'
+const secondaryButton = buttonClassName({ variant: 'outline', size: 'lg' })
 
 const heroButton =
   'flex size-11 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow-xs backdrop-blur-xs transition-colors hover:bg-white hover:text-brand'
 
-export const detailCard = 'rounded-3xl border border-gray-100 bg-white p-6 shadow-xs'
+export const detailCard = `${panelClassName} p-6`
 
 interface FavoriteProps {
   isFavorite: boolean
@@ -73,7 +74,7 @@ export function DetailDesktopHeader({
             href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-white shadow-md transition-colors hover:bg-brand-hover"
+            className={buttonClassName({ size: 'lg' })}
           >
             <MapPin className="size-4" aria-hidden="true" />
             Ver no mapa
@@ -175,7 +176,7 @@ export function DetailMobileHero({
 /** Cartão branco que sobe sobre o hero no celular. */
 export function DetailMobileCard({ children }: { children: ReactNode }) {
   return (
-    <div className="relative z-10 -mt-10 flex flex-col gap-6 rounded-3xl border border-gray-100 bg-white px-4 py-5 shadow-sm sm:px-6 sm:py-6">
+    <div className={`relative z-10 -mt-10 flex flex-col gap-6 ${panelClassName} px-4 py-5 sm:px-6 sm:py-6`}>
       {children}
     </div>
   )
@@ -188,7 +189,7 @@ export function DetailMapLink({ mapUrl }: { mapUrl: string }) {
       href={mapUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex h-11 items-center justify-center gap-2 rounded-full bg-brand text-sm font-bold text-white shadow-md transition-colors hover:bg-brand-hover"
+      className={`${buttonClassName({ size: 'lg' })} w-full`}
     >
       <MapPin className="size-4" aria-hidden="true" />
       Ver no mapa
@@ -202,13 +203,9 @@ export function DetailFavoriteButton({ isFavorite, onToggleFavorite }: FavoriteP
     <button
       type="button"
       onClick={onToggleFavorite}
-      className={`flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-bold shadow-md transition-colors ${
-        isFavorite
-          ? 'border border-brand bg-white text-brand hover:bg-brand-light'
-          : 'bg-brand text-white hover:bg-brand-hover'
-      }`}
+      className={`${buttonClassName({ variant: isFavorite ? 'soft' : 'primary', size: 'lg' })} w-full`}
     >
-      <Heart className={`size-4 ${isFavorite ? 'fill-brand' : ''}`} aria-hidden="true" />
+      <Heart className={`size-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
       {isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
     </button>
   )
