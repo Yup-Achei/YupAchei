@@ -1,20 +1,28 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { copyText } from '@/lib/copyText'
+
+/** Retorno do compartilhar quando não há folha do sistema: link copiado ou link para copiar à mão. */
+export type ShareStatus = { kind: 'idle' } | { kind: 'copied' } | { kind: 'manual'; url: string }
+
 interface DetailActions {
   /** Volta para a tela anterior do app; aberto direto pela URL, vai para `fallback`. */
   goBack: () => void
-  /** Folha de compartilhamento do sistema ou, sem ela, copia o link. */
+  /** Folha de compartilhamento do sistema; sem ela (ou se falhar), copia o link. */
   share: () => void
-  /** Verdadeiro depois que o link foi copiado (sem folha de compartilhamento). */
-  linkCopied: boolean
+  shareStatus: ShareStatus
+}
+
+function isUserCancel(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
 }
 
 /** Ações comuns às telas de detalhe (local, evento): voltar e compartilhar. */
 export function useDetailActions(title: string, fallback = '/'): DetailActions {
   const location = useLocation()
   const navigate = useNavigate()
-  const [linkCopied, setLinkCopied] = useState(false)
+  const [shareStatus, setShareStatus] = useState<ShareStatus>({ kind: 'idle' })
 
   function goBack() {
     // Acesso direto pela URL não tem página anterior dentro do app.
@@ -28,15 +36,22 @@ export function useDetailActions(title: string, fallback = '/'): DetailActions {
   async function shareLink() {
     const url = window.location.href
 
+    // Só existe em página segura (https ou localhost); no celular pelo IP da máquina, não.
     if (typeof navigator.share === 'function') {
-      // O usuário pode fechar a folha de compartilhamento; isso não é erro.
-      await navigator.share({ title, url }).catch(() => undefined)
-      return
+      try {
+        await navigator.share({ title, url })
+        return
+      } catch (error) {
+        // Fechar a folha não é erro; qualquer outra falha cai para copiar o link.
+        if (isUserCancel(error)) {
+          return
+        }
+      }
     }
 
-    await navigator.clipboard.writeText(url)
-    setLinkCopied(true)
+    const copied = await copyText(url)
+    setShareStatus(copied ? { kind: 'copied' } : { kind: 'manual', url })
   }
 
-  return { goBack, share: () => void shareLink(), linkCopied }
+  return { goBack, share: () => void shareLink(), shareStatus }
 }

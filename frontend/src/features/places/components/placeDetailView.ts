@@ -1,5 +1,6 @@
 import type { Place } from '@/features/places/places'
 import type { Tag } from '@/features/tags/tags'
+import type { ShareStatus } from '@/hooks/useDetailActions'
 
 /** O que os dois layouts do detalhe (celular e desktop) recebem da página. */
 export interface PlaceDetailViewProps {
@@ -8,7 +9,7 @@ export interface PlaceDetailViewProps {
   tags: Tag[]
   mapUrl: string | null
   isFavorite: boolean
-  linkCopied: boolean
+  shareStatus: ShareStatus
   onToggleFavorite: () => void
   onShare: () => void
   onBack: () => void

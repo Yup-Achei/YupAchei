@@ -3,7 +3,7 @@ import {
   DetailMapLink,
   DetailMobileCard,
   DetailMobileHero,
-  LinkCopiedNotice,
+  ShareNotice,
 } from '@/components/detail/DetailParts'
 import {
   EventMeta,
@@ -22,7 +22,7 @@ export function EventDetailMobile({
   tags,
   mapUrl,
   isFavorite,
-  linkCopied,
+  shareStatus,
   onToggleFavorite,
   onShare,
   onBack,
@@ -41,7 +41,7 @@ export function EventDetailMobile({
       />
 
       <DetailMobileCard>
-        <LinkCopiedNotice show={linkCopied} />
+        <ShareNotice status={shareStatus} />
 
         <section className="flex flex-col gap-3">
           <h1 className="text-xl leading-tight font-extrabold text-gray-900 sm:text-2xl">

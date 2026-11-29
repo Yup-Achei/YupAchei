@@ -24,7 +24,7 @@ export function PlaceDetailPage() {
   const { id = '' } = useParams()
   const place = findPlace(id)
   const favorites = useFavorites()
-  const { goBack, share, linkCopied } = useDetailActions(place?.nome ?? '')
+  const { goBack, share, shareStatus } = useDetailActions(place?.nome ?? '')
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
 
@@ -55,7 +55,7 @@ export function PlaceDetailPage() {
     tags,
     mapUrl,
     isFavorite: favorites.isFavorite('local', place.id),
-    linkCopied,
+    shareStatus,
     onToggleFavorite: () => favorites.toggleFavorite('local', place.id),
     onShare: share,
     onBack: goBack,

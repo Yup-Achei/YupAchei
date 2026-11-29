@@ -280,5 +280,17 @@ describe('PlaceDetailPage', () => {
         'Link copiado',
       )
     })
+
+    it('sem como copiar (http pelo IP no celular), mostra o link para copiar à mão', async () => {
+      Object.defineProperty(document, 'execCommand', { value: () => false, configurable: true })
+
+      renderPlace('loc-001')
+      fireEvent.click(screen.getByRole('button', { name: 'Compartilhar' }))
+
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        `Copie o link: ${window.location.href}`,
+      )
+      Reflect.deleteProperty(document, 'execCommand')
+    })
   })
 })
