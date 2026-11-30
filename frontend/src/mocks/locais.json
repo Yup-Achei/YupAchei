@@ -270,7 +270,7 @@
     "id": "loc-016", "slug": "recanto-do-tambaqui",
     "nome": "Recanto do Tambaqui", "categoriaId": "restaurantes", "tipo": "comercial",
     "descricao": "Restaurante familiar com mais de 40 anos, peixes regionais e vista pro Rio Madeira.",
-    "endereco": { "logradouro": "Estrada de Santo Antônio", "numero": "510", "bairro": "Vila Candelária", "cidade": "Porto Velho", "uf": "RO", "cep": null },
+    "endereco": { "logradouro": "Estrada de Santo Antônio", "numero": "510", "bairro": "Triângulo", "cidade": "Porto Velho", "uf": "RO", "cep": null },
     "coordenadas": { "lat": -8.7700, "lng": -63.9200 },
     "faixaPreco": 2, "aberto24h": false, "horarios": [],
     "tags": ["familia", "comida-regional", "vista-rio"],
