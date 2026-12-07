@@ -53,10 +53,9 @@ Todas as telas subsequentes (Detalhe do Local, Mapa/Busca, Filtros, Eventos) dev
 - **Dropdown de Cidades (`CitySelect.tsx`):** Menu customizado acessível (`role="listbox"`, `role="option"`, fecha com `Escape` e clique fora), substituindo o `<select>` nativo. Dados em `src/features/cities/cities.ts`.
 
 ### 2.4. Navegação Responsiva (Mobile vs. Desktop)
-- **Mobile (`< 768px`):** Barra inferior fixa (`md:hidden`), 6 colunas (`Início`, `Eventos`, `Favoritos`, `Yupy AI`, `Seguindo`, `Perfil`), peso `font-semibold` nos inativos e `font-bold text-brand` no ativo.
-- **Desktop (`>= 768px`):** A barra inferior desaparece e os mesmos 6 itens (`navItems`) são exibidos no cabeçalho (`hidden md:flex`); os ícones aparecem a partir de `lg`.
-- **Itens sem tela:** só `Início` e `Eventos` navegam; os outros quatro ainda são botões sem ação.
-- **Pendência:** com 6 itens, o cabeçalho fica apertado em tablet e em 1024px (`Yupy AI` quebra em duas linhas).
+- **Mobile (`< 768px`):** Barra inferior fixa (`md:hidden`), 3 colunas (`Início`, `Eventos`, `Favoritos`), peso `font-semibold` nos inativos e `font-bold text-brand` no ativo.
+- **Desktop (`>= 768px`):** A barra inferior desaparece e os mesmos 3 itens (`navItems`) são exibidos no cabeçalho (`hidden md:flex`); os ícones aparecem a partir de `lg`.
+- **Só itens com tela (KAN-71):** todo item do menu é um link para uma página. `Yupy AI`, `Seguindo` e `Perfil` saíram até terem tela própria (a IA ficou fora do piloto e `Perfil` depende do login do RF06).
 - **Largura do conteúdo:** cabeçalho e página usam `max-w-4xl`, `lg:max-w-6xl` e `xl:max-w-7xl`.
 
 ### 2.5. Hero Banner (`HomePage.tsx`)
