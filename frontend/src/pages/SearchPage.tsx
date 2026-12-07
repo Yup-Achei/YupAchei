@@ -2,9 +2,11 @@ import { Clock, MapPin, Search, SearchX, SlidersHorizontal, Tag, Wallet } from '
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 
+import heroImage from '@/assets/hero-restaurante.jpg'
 import { FilterCheckbox, FilterGroup, FilterPanel } from '@/components/filters/FilterPanel'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { LoadMoreIndicator } from '@/components/ui/LoadMoreIndicator'
+import { PageHero } from '@/components/ui/PageHero'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { pageClassName } from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
@@ -68,10 +70,14 @@ export function SearchPage() {
 
   return (
     <div className={pageClassName}>
-      <header className="flex flex-col gap-3">
-        <h1 className="sr-only">Busca</h1>
-        <label className="flex h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 shadow-xs focus-within:border-brand/40 focus-within:ring-2 focus-within:ring-brand/20">
-          <Search className="size-4 shrink-0 text-gray-400" aria-hidden="true" />
+      <PageHero
+        title="Descubra novos lugares"
+        subtitle="Restaurantes, bares, cafés e passeios em Porto Velho."
+        image={heroImage}
+        tone="brand"
+      >
+        <label className="mt-3.5 flex h-10 items-center gap-2 rounded-full bg-white px-4 shadow-md focus-within:ring-2 focus-within:ring-brand/40 md:mt-5 md:h-12 md:max-w-xl md:px-5 lg:max-w-2xl">
+          <Search className="size-4 shrink-0 text-gray-400 sm:size-5" aria-hidden="true" />
           <span className="sr-only">Buscar por nome ou bairro</span>
           <input
             type="search"
@@ -79,11 +85,10 @@ export function SearchPage() {
             onChange={(changeEvent) => changeFilters({ ...filters, q: changeEvent.target.value })}
             placeholder="Buscar por nome ou bairro..."
             maxLength={80}
-            className="w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+            className="w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none md:text-base"
           />
         </label>
-
-      </header>
+      </PageHero>
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
         <FilterPanel

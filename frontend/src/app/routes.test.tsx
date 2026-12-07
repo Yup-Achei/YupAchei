@@ -60,6 +60,6 @@ describe('rotas', () => {
   it('deve abrir a página de busca', () => {
     renderRoute('/busca')
 
-    expect(screen.getByRole('heading', { name: 'Busca' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Descubra novos lugares' })).toBeInTheDocument()
   })
 })
