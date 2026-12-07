@@ -62,4 +62,16 @@ describe('rotas', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Descubra novos lugares' })).toBeInTheDocument()
   })
+
+  it('deve avisar, dentro do layout, que o endereço não existe', () => {
+    renderRoute('/endereco/que-nao-existe')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Buscar locais' })).toHaveAttribute('href', '/busca')
+    expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument()
+    expect(document.title).toBe('Página não encontrada | YupAchei')
+  })
 })
