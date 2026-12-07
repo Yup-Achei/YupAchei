@@ -1,18 +1,12 @@
-import { Calendar, CalendarX, MapPin, Search, SlidersHorizontal, Tag } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { Calendar, CalendarX, MapPin, Search, Tag } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 
+import { FilterCheckbox, FilterGroup, FilterPanel } from '@/components/filters/FilterPanel'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { LoadMoreIndicator } from '@/components/ui/LoadMoreIndicator'
 import { PageHero } from '@/components/ui/PageHero'
 import { SectionHeader } from '@/components/ui/SectionHeader'
-import {
-  buttonClassName,
-  cardClassName,
-  cardGridClassName,
-  pageClassName,
-  sectionTitleClassName,
-} from '@/components/ui/styles'
+import { cardGridClassName, pageClassName } from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
 import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
@@ -25,24 +19,6 @@ const EVENTS_PAGE_SIZE = 6
 
 function formatEventsCount(count: number): string {
   return `${count} ${count === 1 ? 'evento' : 'eventos'}`
-}
-
-interface FilterGroupProps {
-  title: string
-  icon: typeof Calendar
-  children: ReactNode
-}
-
-function FilterGroup({ title, icon: Icon, children }: FilterGroupProps) {
-  return (
-    <fieldset className="flex flex-col gap-2.5 border-t border-gray-100 pt-4 first-of-type:border-t-0 first-of-type:pt-0">
-      <legend className="mb-2.5 flex items-center gap-1.5 text-sm font-bold text-gray-900">
-        <Icon className="size-4 text-brand" aria-hidden="true" />
-        {title}
-      </legend>
-      {children}
-    </fieldset>
-  )
 }
 
 interface EventsFeedProps {
@@ -89,9 +65,6 @@ export function EventsPage() {
   useDocumentTitle('Eventos')
 
   const [searchParams, setSearchParams] = useSearchParams()
-  const [filtersOpen, setFiltersOpen] = useState(false)
-  const filtersPanelId = useId()
-
   const selectedCategories = searchParams.getAll('categoria')
   const data = searchParams.get('data') ?? ''
   const local = searchParams.get('local') ?? ''
@@ -152,52 +125,7 @@ export function EventsPage() {
       />
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
-        {/* Filtros: coluna fixa no desktop; painel recolhível no mobile/tablet */}
-        <aside aria-label="Filtros" className="lg:sticky lg:top-24">
-          <div className="flex items-center justify-between gap-3 lg:hidden">
-            <button
-              type="button"
-              aria-expanded={filtersOpen}
-              aria-controls={filtersPanelId}
-              onClick={() => setFiltersOpen((open) => !open)}
-              className={buttonClassName({ variant: 'outline', size: 'md' })}
-            >
-              <SlidersHorizontal className="size-4" aria-hidden="true" />
-              Filtros
-              {hasActiveFilters && (
-                <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] leading-none font-bold text-white">
-                  {activeFiltersCount}
-                </span>
-              )}
-            </button>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-xs font-bold text-brand transition-colors hover:text-brand-hover"
-              >
-                Limpar filtros
-              </button>
-            )}
-          </div>
-
-          <div
-            id={filtersPanelId}
-            className={`${filtersOpen ? 'flex animate-slide-down' : 'hidden'} ${cardClassName} mt-3 flex-col gap-4 p-4 lg:mt-0 lg:flex lg:border-0 lg:bg-transparent lg:p-0 lg:animate-none lg:shadow-none`}
-          >
-            <div className="hidden items-center justify-between lg:flex">
-              <h2 className={sectionTitleClassName}>Filtros</h2>
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="text-xs font-bold text-brand transition-colors hover:text-brand-hover"
-                >
-                  Limpar filtros
-                </button>
-              )}
-            </div>
-
+        <FilterPanel activeCount={activeFiltersCount} onClear={clearFilters}>
             <FilterGroup title="Data" icon={Calendar}>
               <DateFilter value={data} onChange={(nextData) => replaceParams({ data: nextData })} />
             </FilterGroup>
@@ -205,18 +133,12 @@ export function EventsPage() {
             <FilterGroup title="Categorias" icon={Tag}>
               <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-1">
                 {categories.map((category) => (
-                  <label
+                  <FilterCheckbox
                     key={category.id}
-                    className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-gray-700 transition-colors hover:text-gray-900"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(category.id)}
-                      onChange={() => toggleCategory(category.id)}
-                      className="size-4 shrink-0 cursor-pointer rounded accent-brand"
-                    />
-                    {category.nome}
-                  </label>
+                    label={category.nome}
+                    checked={selectedCategories.includes(category.id)}
+                    onChange={() => toggleCategory(category.id)}
+                  />
                 ))}
               </div>
             </FilterGroup>
@@ -235,8 +157,7 @@ export function EventsPage() {
                 />
               </label>
             </FilterGroup>
-          </div>
-        </aside>
+        </FilterPanel>
 
         <section aria-labelledby="proximos-eventos" className="flex flex-col gap-3.5">
           <SectionHeader

@@ -38,3 +38,13 @@ describe('horário que vira a noite', () => {
     expect(getPlaceOpenStatus(sundayOnly, sundayEarly).isOpen).toBe(false)
   })
 })
+
+describe('local sem horário cadastrado', () => {
+  it('não afirma que está fechado', () => {
+    expect(getPlaceOpenStatus(placeWith([]), saturdayNight)).toMatchObject({
+      isOpen: false,
+      isUnknown: true,
+      statusLabel: 'Horário não informado',
+    })
+  })
+})

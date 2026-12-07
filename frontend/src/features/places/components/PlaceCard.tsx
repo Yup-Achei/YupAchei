@@ -49,7 +49,7 @@ export function PlaceCard({ place }: PlaceCardProps) {
         <div className="absolute bottom-2.5 left-2.5">
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-bold text-gray-800 shadow-xs backdrop-blur-xs sm:text-xs">
             <span
-              className={`size-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-500' : 'bg-rose-500'}`}
+              className={`size-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-500' : openStatus.isUnknown ? 'bg-gray-400' : 'bg-rose-500'}`}
               aria-hidden="true"
             />
             {openStatus.statusLabel}

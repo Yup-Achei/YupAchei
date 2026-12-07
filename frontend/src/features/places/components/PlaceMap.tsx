@@ -1,14 +1,10 @@
 import 'leaflet/dist/leaflet.css'
 
 import { Browser, divIcon } from 'leaflet'
-import { MapContainer, Marker, TileLayer } from 'react-leaflet'
+import { MapContainer, Marker } from 'react-leaflet'
 
+import { BrandTileLayer } from '@/features/places/components/BrandTileLayer'
 import type { Coordinates } from '@/features/places/places'
-
-// Tiles públicos do OSM: a política de uso não cobre tráfego alto. Trocar antes de produção (docs/development/mapa.md).
-const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 
 // Ícone em HTML para não depender das imagens padrão do Leaflet, que o Vite não resolve.
 const brandPin = divIcon({
@@ -54,12 +50,7 @@ export function PlaceMap({
         attributionControl
         className="size-full"
       >
-        <TileLayer
-          url={TILE_URL}
-          attribution={TILE_ATTRIBUTION}
-          // Ordem importa: o sépia dá cor ao cinza e o hue-rotate leva essa cor para o lilás da marca.
-          className="[filter:grayscale(1)_sepia(0.35)_hue-rotate(220deg)_saturate(1.4)_brightness(1.04)]"
-        />
+        <BrandTileLayer />
         <Marker position={center} icon={brandPin} keyboard={false} />
       </MapContainer>
     </div>

@@ -150,6 +150,8 @@ export function HomePage() {
           />
           <Link
             to="/busca"
+            // A busca abre com o painel de filtros à mostra no celular.
+            state={{ openFilters: true }}
             className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-gray-100 hover:text-gray-900 md:size-9"
             aria-label="Filtros"
           >

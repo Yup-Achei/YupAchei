@@ -28,6 +28,8 @@ export interface PlaceOpenStatus {
   isOpen: boolean
   statusLabel: string
   hoursText: string
+  /** Sem horário cadastrado: não dá para afirmar que está fechado. */
+  isUnknown?: true
 }
 
 export function getPlaceOpenStatus(
@@ -45,8 +47,9 @@ export function getPlaceOpenStatus(
   if (!place.horarios || place.horarios.length === 0) {
     return {
       isOpen: false,
-      statusLabel: 'Fechado',
+      statusLabel: 'Horário não informado',
       hoursText: 'Consulte horários',
+      isUnknown: true,
     }
   }
 
