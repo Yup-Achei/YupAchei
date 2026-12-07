@@ -13,12 +13,14 @@ export function PlaceMeta({ place }: { place: Place }) {
         className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${
           openStatus.isOpen
             ? 'bg-emerald-50 text-emerald-700'
-            : 'bg-rose-50 text-rose-700'
+            : openStatus.isUnknown
+              ? 'bg-gray-100 text-gray-600'
+              : 'bg-rose-50 text-rose-700'
         }`}
       >
         <span
           aria-hidden="true"
-          className={`size-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-500' : 'bg-rose-500'}`}
+          className={`size-2 rounded-full ${openStatus.isOpen ? 'bg-emerald-500' : openStatus.isUnknown ? 'bg-gray-400' : 'bg-rose-500'}`}
         />
         {openStatus.statusLabel}
       </span>

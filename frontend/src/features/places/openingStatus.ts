@@ -1,4 +1,4 @@
-import type { Place, Weekday } from '@/features/places/places'
+import type { OpeningHours, Place, Weekday } from '@/features/places/places'
 
 const dayOfWeekMap: Record<number, Weekday> = {
   0: 'dom',
@@ -14,15 +14,22 @@ export function getTodayWeekday(now = new Date()): Weekday {
   return dayOfWeekMap[now.getDay()]
 }
 
-function parseTimeToMinutes(timeStr: string): number {
+export function parseTimeToMinutes(timeStr: string): number {
   const [h, m] = timeStr.split(':').map(Number)
   return h * 60 + (m || 0)
+}
+
+/** Fecha no dia seguinte (ex.: 18:00 às 02:00). */
+export function crossesMidnight({ abre, fecha }: OpeningHours): boolean {
+  return parseTimeToMinutes(fecha) <= parseTimeToMinutes(abre)
 }
 
 export interface PlaceOpenStatus {
   isOpen: boolean
   statusLabel: string
   hoursText: string
+  /** Sem horário cadastrado: não dá para afirmar que está fechado. */
+  isUnknown?: true
 }
 
 export function getPlaceOpenStatus(
@@ -40,12 +47,34 @@ export function getPlaceOpenStatus(
   if (!place.horarios || place.horarios.length === 0) {
     return {
       isOpen: false,
-      statusLabel: 'Fechado',
+      statusLabel: 'Horário não informado',
       hoursText: 'Consulte horários',
+      isUnknown: true,
     }
   }
 
   const todayWeekday = getTodayWeekday(now)
+  const currentMinutes = now.getHours() * 60 + now.getMinutes()
+
+  // De madrugada, quem ainda está valendo é o horário que começou ontem e virou a noite.
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  const yesterdayWeekday = getTodayWeekday(yesterday)
+  const overnight = place.horarios.find(
+    (h) =>
+      h.dia === yesterdayWeekday &&
+      crossesMidnight(h) &&
+      currentMinutes < parseTimeToMinutes(h.fecha),
+  )
+
+  if (overnight) {
+    return {
+      isOpen: true,
+      statusLabel: 'Aberto agora',
+      hoursText: `${overnight.abre} às ${overnight.fecha}`,
+    }
+  }
+
   const todaySchedule = place.horarios.find((h) => h.dia === todayWeekday)
 
   if (!todaySchedule) {
@@ -58,17 +87,10 @@ export function getPlaceOpenStatus(
   }
 
   const hoursText = `${todaySchedule.abre} às ${todaySchedule.fecha}`
-  const currentMinutes = now.getHours() * 60 + now.getMinutes()
-  const startMinutes = parseTimeToMinutes(todaySchedule.abre)
-  const endMinutes = parseTimeToMinutes(todaySchedule.fecha)
-
-  let isOpen = false
-  if (endMinutes > startMinutes) {
-    isOpen = currentMinutes >= startMinutes && currentMinutes < endMinutes
-  } else {
-    // Caso de horário que vira a noite (ex: 18:00 às 02:00)
-    isOpen = currentMinutes >= startMinutes || currentMinutes < endMinutes
-  }
+  const isOpen =
+    currentMinutes >= parseTimeToMinutes(todaySchedule.abre) &&
+    (crossesMidnight(todaySchedule) ||
+      currentMinutes < parseTimeToMinutes(todaySchedule.fecha))
 
   return {
     isOpen,
