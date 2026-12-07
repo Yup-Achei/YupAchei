@@ -36,7 +36,7 @@ O `template.png` fica no Drive do projeto (não é versionado). Ao criar ou edit
    - Favicon: `public/favicon.svg` usa o ícone oficial do pin da marca.
 3. **Cabeçalho & Navegação Responsiva (`AppLayout.tsx`):**
    - Controles do topo (`CitySelect` e botão `Buscar`) possuem altura idêntica **`h-8` (`32px` / `size-8`)**.
-   - **Mobile (`< 768px`):** Barra fixa inferior (`md:hidden`) com `Início` (`/`), `Eventos` (`/eventos`), `Favoritos` (`/favoritos`), `Yupy AI`, `Seguindo` e `Perfil` (só os três primeiros navegam).
+   - **Mobile (`< 768px`):** Barra fixa inferior (`md:hidden`) com `Início` (`/`), `Eventos` (`/eventos`) e `Favoritos` (`/favoritos`). Só entra no menu item que leva a uma tela (KAN-71): `Yupy AI`, `Seguindo` e `Perfil` voltam quando tiverem página.
    - **Desktop (`>= 768px`):** Barra inferior oculta e navegação renderizada no cabeçalho (`hidden md:flex`).
 4. **Ícone de Favoritos Unificado:**
    - Sempre usar o ícone **`Heart`** (`lucide-react`) tanto na barra de navegação quanto nos botões de salvar dentro dos cards e páginas de detalhe (nunca misturar com `Bookmark`).
