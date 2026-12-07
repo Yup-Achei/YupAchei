@@ -11,6 +11,8 @@ import {
   getCategoryIcon,
   getCategoryStyle,
 } from '@/features/categories/categoryIcons'
+import { EventCard } from '@/features/events/components/EventCard'
+import { listEvents } from '@/features/events/events'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
 import { listPlaces, type Place } from '@/features/places/places'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -30,6 +32,7 @@ const PLACES_PAGE_SIZE = 6
 const FEATURED_LIMIT = 4
 const TOP_RATED_LIMIT = 4
 const THEMED_LIMIT = 4
+const EVENTS_LIMIT = 4
 
 /** Categorias e tags de vida noturna (não há categoria "festas" para locais nos mocks). */
 const NIGHTLIFE_CATEGORY_IDS = ['bares']
@@ -123,6 +126,8 @@ export function HomePage() {
   const topRated = selectTopRated(places, new Set(featured.map((place) => place.id)))
   const nightlife = selectNightlife(places)
   const outdoor = selectOutdoor(places)
+  // Já vêm sem os encerrados e do mais próximo ao mais distante.
+  const upcomingEvents = listEvents().slice(0, EVENTS_LIMIT)
 
   return (
     <div className={pageClassName}>
@@ -208,6 +213,16 @@ export function HomePage() {
           {featured.map((place) => (
             <HorizontalScrollItem key={place.id} badge="⭐ Yup indica">
               <PlaceCard place={place} />
+            </HorizontalScrollItem>
+          ))}
+        </HorizontalScrollSection>
+      )}
+
+      {upcomingEvents.length > 0 && (
+        <HorizontalScrollSection title="Próximos eventos" linkTo="/eventos" columns={4}>
+          {upcomingEvents.map((event) => (
+            <HorizontalScrollItem key={event.id}>
+              <EventCard event={event} />
             </HorizontalScrollItem>
           ))}
         </HorizontalScrollSection>

@@ -3,11 +3,19 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { HomePage } from '@/pages/HomePage'
+import { listEvents } from '@/features/events/events'
 import { listPlaces } from '@/features/places/places'
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
+
+/** Fixa só o relógio, para os eventos "futuros" não mudarem com o passar dos dias. */
+function setToday(isoDate: string) {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(`${isoDate}T12:00:00-04:00`))
+}
 
 describe('HomePage', () => {
   it('define o título da página inicial', () => {
@@ -173,5 +181,47 @@ describe('HomePage', () => {
     expect(
       outdoor.queryByRole('link', { name: 'Mirante Canoa Quebrada' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('mostra os 4 próximos eventos, do mais próximo ao mais distante', () => {
+    setToday('2026-12-07')
+
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    const section = within(screen.getByRole('region', { name: 'Próximos eventos' }))
+    const expected = listEvents().slice(0, 4)
+    const links = section
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('/evento/'))
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      expected.map((event) => `/evento/${event.id}`),
+    )
+    expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
+      'Cinema ao Ar Livre',
+      'Feira Gastronômica Beira-Rio',
+      'Exposição Arte Amazônica',
+      'Espetáculo: Histórias do Madeira',
+    ])
+    expect(section.getByRole('link', { name: 'Ver mais: Próximos eventos' })).toHaveAttribute(
+      'href',
+      '/eventos',
+    )
+  })
+
+  it('sem eventos futuros, não mostra a seção de eventos', () => {
+    setToday('2030-01-01')
+
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByRole('region', { name: 'Próximos eventos' })).not.toBeInTheDocument()
   })
 })
