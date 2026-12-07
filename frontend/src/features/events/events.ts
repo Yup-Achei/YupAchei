@@ -5,6 +5,7 @@ import { formatAddress } from '@/features/places/formatAddress'
 import { places, type Coordinates } from '@/features/places/places'
 import { findTag } from '@/features/tags/tags'
 import { oneOf } from '@/lib/oneOf'
+import { normalizeText } from '@/lib/normalizeText'
 
 const eventStatuses = ['aprovado', 'em_revisao'] as const
 const documentTypes = ['MEI', 'CNPJ'] as const
@@ -215,11 +216,6 @@ export interface EventFilters extends EventCategoryFilters {
   categorias?: readonly string[]
   /** Texto livre comparado ao nome do local e ao bairro, sem diferenciar acentos. */
   local?: string
-}
-
-/** Minúsculas e sem acentos, para a busca por texto livre. */
-function normalizeText(text: string): string {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 }
 
 /** Eventos futuros aprovados que atendem a todos os filtros informados. */
