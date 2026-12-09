@@ -26,7 +26,15 @@ interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>
 }
 
-export async function apiGet<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+interface MutationOptions extends Omit<RequestOptions, 'body'> {
+  body?: unknown
+}
+
+async function requestJson<T>(
+  method: 'GET' | 'POST' | 'PUT',
+  endpoint: string,
+  options?: MutationOptions,
+): Promise<T> {
   const baseUrl = getApiBaseUrl()
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`
   const url = new URL(`${baseUrl}${cleanEndpoint}`)
@@ -39,12 +47,15 @@ export async function apiGet<T>(endpoint: string, options?: RequestOptions): Pro
     }
   }
 
+  const hasBody = options?.body !== undefined
   const response = await fetch(url.toString(), {
-    method: 'GET',
+    method,
     headers: {
       Accept: 'application/json',
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       ...options?.headers,
     },
+    body: hasBody ? JSON.stringify(options.body) : undefined,
     signal: options?.signal,
   })
 
@@ -64,5 +75,21 @@ export async function apiGet<T>(endpoint: string, options?: RequestOptions): Pro
     throw new ApiClientError(message, response.status, problem)
   }
 
+  if (response.status === 204) {
+    return undefined as T
+  }
+
   return (await response.json()) as T
+}
+
+export async function apiGet<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+  return requestJson<T>('GET', endpoint, options)
+}
+
+export async function apiPost<T>(endpoint: string, body: unknown, options?: RequestOptions): Promise<T> {
+  return requestJson<T>('POST', endpoint, { ...options, body })
+}
+
+export async function apiPut<T>(endpoint: string, body: unknown, options?: RequestOptions): Promise<T> {
+  return requestJson<T>('PUT', endpoint, { ...options, body })
 }
