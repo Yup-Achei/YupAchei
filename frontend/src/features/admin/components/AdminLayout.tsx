@@ -270,13 +270,6 @@ export function AdminLayout() {
       </div>
 
       <div className="flex flex-col gap-2 border-t border-white/10 pt-4">
-        <Link
-          to="/"
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-indigo-100/75 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-          <span>Ver site público</span>
-        </Link>
         <button
           type="button"
           onClick={handleLock}
@@ -347,9 +340,13 @@ export function AdminLayout() {
               </nav>
             </div>
 
-            <span className="hidden rounded-full border border-brand/15 bg-white px-3 py-1 text-[11px] font-bold text-brand shadow-2xs sm:inline-flex">
-              Equipe YupAchei
-            </span>
+            <Link
+              to="/"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-brand/20 bg-white px-3 text-xs font-bold text-[#1e1b4b] shadow-2xs transition-colors hover:border-brand hover:bg-brand hover:text-white"
+            >
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+              <span>Ver site público</span>
+            </Link>
           </div>
         </header>
 
