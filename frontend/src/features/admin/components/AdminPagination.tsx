@@ -1,6 +1,5 @@
+import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-
-import { buttonClassName } from '@/components/ui/styles'
 
 interface AdminPaginationProps {
   page: number
@@ -27,23 +26,23 @@ export function AdminPagination({
   return (
     <nav
       aria-label="Paginação"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-xs"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-4 py-3"
     >
-      <p className="text-xs font-medium text-gray-500">
-        Mostrando <span className="font-bold text-gray-800">{startItem}–{endItem}</span> de{' '}
-        <span className="font-bold text-gray-800">{totalItems}</span>
+      <p className="text-xs text-gray-500">
+        <span className="font-semibold text-gray-800">
+          {startItem}–{endItem}
+        </span>{' '}
+        de <span className="font-semibold text-gray-800">{totalItems}</span>
       </p>
 
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => onPageChange(page - 1)}
+      <div className="flex items-center gap-1">
+        <PageButton
+          label="Página anterior"
           disabled={page <= 1}
-          aria-label="Página anterior"
-          className={`${buttonClassName({ variant: 'outline', size: 'sm', iconOnly: true })} disabled:cursor-not-allowed disabled:opacity-40`}
+          onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
-        </button>
+        </PageButton>
 
         {pages.map((p) => (
           <button
@@ -51,26 +50,46 @@ export function AdminPagination({
             type="button"
             onClick={() => onPageChange(p)}
             aria-current={p === page ? 'page' : undefined}
-            className={`size-8 rounded-full text-xs font-bold transition-colors ${
-              p === page
-                ? 'bg-brand text-white shadow-xs'
-                : 'text-gray-600 hover:bg-brand-light hover:text-brand'
+            className={`size-8 rounded-lg text-xs font-bold transition-colors ${
+              p === page ? 'bg-brand-light text-brand' : 'text-gray-500 hover:bg-gray-100'
             }`}
           >
             {p}
           </button>
         ))}
 
-        <button
-          type="button"
-          onClick={() => onPageChange(page + 1)}
+        <PageButton
+          label="Próxima página"
           disabled={page >= totalPages}
-          aria-label="Próxima página"
-          className={`${buttonClassName({ variant: 'outline', size: 'sm', iconOnly: true })} disabled:cursor-not-allowed disabled:opacity-40`}
+          onClick={() => onPageChange(page + 1)}
         >
           <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
+        </PageButton>
       </div>
     </nav>
+  )
+}
+
+function PageButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex size-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
+    >
+      {children}
+    </button>
   )
 }

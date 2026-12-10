@@ -66,6 +66,11 @@ describe('Módulo Administrativo (/admin)', () => {
     const reviewButtons = screen.getAllByRole('button', { name: 'Mover p/ revisão' })
     fireEvent.click(reviewButtons[0])
 
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toBeInTheDocument()
+    const confirmButton = dialog.querySelector('button:last-child') as HTMLButtonElement
+    fireEvent.click(confirmButton)
+
     expect(screen.getAllByText('Em revisão').length).toBeGreaterThan(0)
   })
 

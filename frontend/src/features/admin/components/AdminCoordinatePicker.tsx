@@ -4,6 +4,7 @@ import { divIcon } from 'leaflet'
 import { MapContainer, Marker, useMapEvents } from 'react-leaflet'
 
 import { BrandTileLayer } from '@/features/places/components/BrandTileLayer'
+import { adminInputClassName } from '@/features/admin/adminStyles'
 import type { CoordinatesDto } from '@/types/api'
 
 const pickerPin = divIcon({
@@ -57,7 +58,7 @@ export function AdminCoordinatePicker({
             step="0.000001"
             value={value.lat}
             onChange={(e) => onChange({ ...value, lat: Number(e.target.value) })}
-            className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+            className={adminInputClassName}
           />
         </label>
         <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
@@ -67,7 +68,7 @@ export function AdminCoordinatePicker({
             step="0.000001"
             value={value.lng}
             onChange={(e) => onChange({ ...value, lng: Number(e.target.value) })}
-            className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+            className={adminInputClassName}
           />
         </label>
       </div>

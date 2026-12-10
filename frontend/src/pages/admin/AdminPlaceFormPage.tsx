@@ -10,10 +10,16 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 
-import { buttonClassName, panelClassName } from '@/components/ui/styles'
+import { panelClassName } from '@/components/ui/styles'
 import { getAdminPlaceById, saveAdminPlace, slugify } from '@/features/admin/adminStore'
 import { showAdminToast } from '@/features/admin/adminToast'
 import { AdminCoordinatePicker } from '@/features/admin/components/AdminCoordinatePicker'
+import {
+  adminButtonClassName,
+  adminInputClassName,
+  adminTextareaClassName,
+} from '@/features/admin/adminStyles'
+import { AdminPageHeader, AdminSelect } from '@/features/admin/components/AdminListUi'
 import { ImageUploadField } from '@/features/admin/components/ImageUploadField'
 import { listOfficialNeighborhoods } from '@/features/neighborhoods/neighborhoods'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -105,7 +111,10 @@ export function AdminPlaceFormPage() {
         <p className="mt-1 text-sm text-gray-600">
           O local solicitado não existe no catálogo administrativo.
         </p>
-        <Link to="/admin/locais" className={`mt-4 ${buttonClassName({ variant: 'primary', size: 'sm' })}`}>
+        <Link
+          to="/admin/locais"
+          className={`mt-4 ${adminButtonClassName({ variant: 'primary', size: 'sm' })}`}
+        >
           Voltar para locais
         </Link>
       </div>
@@ -224,35 +233,30 @@ export function AdminPlaceFormPage() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <AdminPageHeader
+        title={isEditing ? form.name : 'Cadastrar novo local'}
+        subtitle="Preencha as etapas abaixo e salve quando terminar"
+        leading={
           <Link
             to="/admin/locais"
             aria-label="Voltar para locais"
-            className={buttonClassName({ variant: 'outline', size: 'sm', iconOnly: true })}
+            className={adminButtonClassName({ variant: 'outline', size: 'sm', iconOnly: true })}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>
-          <div>
-            <h1 className="text-2xl font-extrabold text-gray-900">
-              {isEditing ? form.name : 'Cadastrar novo local'}
-            </h1>
-            <p className="text-xs text-gray-500">
-              Preencha as etapas abaixo e salve quando terminar
-            </p>
-          </div>
-        </div>
-
-        <button type="submit" className={buttonClassName({ variant: 'primary', size: 'md' })}>
-          <Save className="size-4" aria-hidden="true" />
-          <span>Salvar local</span>
-        </button>
-      </div>
+        }
+        actions={
+          <button type="submit" className={adminButtonClassName({ variant: 'primary', size: 'md' })}>
+            <Save className="size-4" aria-hidden="true" />
+            <span>Salvar local</span>
+          </button>
+        }
+      />
 
       <div
         role="tablist"
         aria-label="Etapas do cadastro de local"
-        className="flex flex-wrap gap-2 rounded-2xl border border-gray-100 bg-white p-2 shadow-xs"
+        className="flex flex-wrap gap-1 rounded-xl border border-gray-200/70 bg-white p-1.5 shadow-xs"
       >
         {PLACE_TABS.map(({ id: tabId, label, icon: Icon }) => {
           const active = activeTab === tabId
@@ -263,10 +267,10 @@ export function AdminPlaceFormPage() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tabId)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold whitespace-nowrap transition-colors sm:text-sm ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:text-sm ${
                 active
-                  ? 'bg-brand text-white shadow-xs'
-                  : 'text-gray-600 hover:bg-brand-light hover:text-brand'
+                  ? 'bg-brand-light font-bold text-brand'
+                  : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800'
               }`}
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -292,7 +296,7 @@ export function AdminPlaceFormPage() {
                 value={form.name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="Ex.: Café da Praça"
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                className={adminInputClassName}
               />
             </label>
 
@@ -320,7 +324,7 @@ export function AdminPlaceFormPage() {
                     setForm((prev) => ({ ...prev, slug: e.target.value }))
                   }}
                   placeholder="cafe-da-praca"
-                  className="h-10 rounded-xl border border-gray-200 px-3 font-mono text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  className={`${adminInputClassName} font-mono`}
                 />
               </label>
             )}
@@ -328,37 +332,35 @@ export function AdminPlaceFormPage() {
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
             Categoria
-            <select
+            <AdminSelect
               value={form.categoryId}
               onChange={(e) => setForm((prev) => ({ ...prev, categoryId: e.target.value }))}
-              className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             >
               {placeCategories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.nome}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
 
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
               Tipo
-              <select
+              <AdminSelect
                 value={form.kind}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, kind: e.target.value as 'publico' | 'comercial' }))
                 }
-                className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value="comercial">Comercial</option>
                 <option value="publico">Público</option>
-              </select>
+              </AdminSelect>
             </label>
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
               Status
-              <select
+              <AdminSelect
                 value={form.status}
                 onChange={(e) =>
                   setForm((prev) => ({
@@ -366,11 +368,10 @@ export function AdminPlaceFormPage() {
                     status: e.target.value as 'aprovado' | 'em_revisao',
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value="em_revisao">Em revisão</option>
                 <option value="aprovado">Aprovado (no ar)</option>
-              </select>
+              </AdminSelect>
             </label>
           </div>
 
@@ -381,7 +382,7 @@ export function AdminPlaceFormPage() {
               value={form.description}
               onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
               placeholder="Conte o que torna esse lugar especial..."
-              className="rounded-xl border border-gray-200 p-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className={adminTextareaClassName}
             />
           </label>
 
@@ -391,7 +392,7 @@ export function AdminPlaceFormPage() {
               type="text"
               value={form.recommendedBy}
               onChange={(e) => setForm((prev) => ({ ...prev, recommendedBy: e.target.value }))}
-              className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className={adminInputClassName}
             />
           </label>
 
@@ -421,7 +422,7 @@ export function AdminPlaceFormPage() {
                     address: { ...prev.address, street: e.target.value },
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                className={adminInputClassName}
               />
             </label>
 
@@ -436,13 +437,13 @@ export function AdminPlaceFormPage() {
                     address: { ...prev.address, number: e.target.value },
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                className={adminInputClassName}
               />
             </label>
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
               Bairro
-              <select
+              <AdminSelect
                 value={form.address.neighborhood ?? ''}
                 onChange={(e) =>
                   setForm((prev) => ({
@@ -450,7 +451,6 @@ export function AdminPlaceFormPage() {
                     address: { ...prev.address, neighborhood: e.target.value },
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               >
                 <option value="">Não informado</option>
                 {neighborhoods.map((n) => (
@@ -458,7 +458,7 @@ export function AdminPlaceFormPage() {
                     {n.nome}
                   </option>
                 ))}
-              </select>
+              </AdminSelect>
             </label>
 
             <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
@@ -473,7 +473,7 @@ export function AdminPlaceFormPage() {
                   }))
                 }
                 placeholder="76800-000"
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                className={adminInputClassName}
               />
             </label>
           </div>
@@ -502,7 +502,7 @@ export function AdminPlaceFormPage() {
               <button
                 type="button"
                 onClick={applyWeekdaysShortcut}
-                className={buttonClassName({ variant: 'soft', size: 'sm' })}
+                className={adminButtonClassName({ variant: 'soft', size: 'sm' })}
               >
                 Aplicar Seg–Sex
               </button>
@@ -588,7 +588,7 @@ export function AdminPlaceFormPage() {
                         priceRange: { ...prev.priceRange, minAmount: Number(e.target.value) },
                       }))
                     }
-                    className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                    className={adminInputClassName}
                   />
                 </label>
 
@@ -604,7 +604,7 @@ export function AdminPlaceFormPage() {
                         priceRange: { ...prev.priceRange, maxAmount: Number(e.target.value) },
                       }))
                     }
-                    className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                    className={adminInputClassName}
                   />
                 </label>
               </>
@@ -655,7 +655,7 @@ export function AdminPlaceFormPage() {
                   }))
                 }
                 placeholder="@perfil"
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                className={adminInputClassName}
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
@@ -669,7 +669,7 @@ export function AdminPlaceFormPage() {
                     contact: { ...prev.contact, whatsApp: e.target.value },
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                className={adminInputClassName}
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
@@ -683,7 +683,7 @@ export function AdminPlaceFormPage() {
                     contact: { ...prev.contact, website: e.target.value },
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                className={adminInputClassName}
               />
             </label>
           </div>
@@ -713,7 +713,7 @@ export function AdminPlaceFormPage() {
           type="button"
           disabled={currentTabIndex <= 0}
           onClick={() => setActiveTab(PLACE_TABS[currentTabIndex - 1].id)}
-          className={`${buttonClassName({ variant: 'outline', size: 'sm' })} disabled:cursor-not-allowed disabled:opacity-40`}
+          className={`${adminButtonClassName({ variant: 'outline', size: 'sm' })} disabled:cursor-not-allowed disabled:opacity-40`}
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           <span>Etapa anterior</span>
@@ -723,7 +723,7 @@ export function AdminPlaceFormPage() {
           <button
             type="button"
             onClick={() => setActiveTab(PLACE_TABS[currentTabIndex + 1].id)}
-            className={buttonClassName({ variant: 'soft', size: 'sm' })}
+            className={adminButtonClassName({ variant: 'soft', size: 'sm' })}
           >
             <span>Próxima etapa</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />

@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Info, MapPin, Save, Ticket } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 
-import { buttonClassName, panelClassName } from '@/components/ui/styles'
+import { panelClassName } from '@/components/ui/styles'
 import {
   getAdminEventById,
   listAdminPlaces,
@@ -11,6 +11,12 @@ import {
 } from '@/features/admin/adminStore'
 import { showAdminToast } from '@/features/admin/adminToast'
 import { AdminCoordinatePicker } from '@/features/admin/components/AdminCoordinatePicker'
+import {
+  adminButtonClassName,
+  adminInputClassName,
+  adminTextareaClassName,
+} from '@/features/admin/adminStyles'
+import { AdminPageHeader, AdminSelect } from '@/features/admin/components/AdminListUi'
 import { ImageUploadField } from '@/features/admin/components/ImageUploadField'
 import { listOfficialNeighborhoods } from '@/features/neighborhoods/neighborhoods'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -92,7 +98,10 @@ export function AdminEventFormPage() {
     return (
       <div className={`${panelClassName} p-6`}>
         <h1 className="text-xl font-bold text-gray-900">Evento não encontrado</h1>
-        <Link to="/admin/eventos" className={`mt-4 ${buttonClassName({ variant: 'primary', size: 'sm' })}`}>
+        <Link
+          to="/admin/eventos"
+          className={`mt-4 ${adminButtonClassName({ variant: 'primary', size: 'sm' })}`}
+        >
           Voltar para eventos
         </Link>
       </div>
@@ -204,35 +213,30 @@ export function AdminEventFormPage() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <AdminPageHeader
+        title={isEditing ? form.title : 'Cadastrar novo evento'}
+        subtitle="Preencha as etapas abaixo e salve quando terminar"
+        leading={
           <Link
             to="/admin/eventos"
             aria-label="Voltar para eventos"
-            className={buttonClassName({ variant: 'outline', size: 'sm', iconOnly: true })}
+            className={adminButtonClassName({ variant: 'outline', size: 'sm', iconOnly: true })}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>
-          <div>
-            <h1 className="text-2xl font-extrabold text-gray-900">
-              {isEditing ? form.title : 'Cadastrar novo evento'}
-            </h1>
-            <p className="text-xs text-gray-500">
-              Preencha as etapas abaixo e salve quando terminar
-            </p>
-          </div>
-        </div>
-
-        <button type="submit" className={buttonClassName({ variant: 'primary', size: 'md' })}>
-          <Save className="size-4" aria-hidden="true" />
-          <span>Salvar evento</span>
-        </button>
-      </div>
+        }
+        actions={
+          <button type="submit" className={adminButtonClassName({ variant: 'primary', size: 'md' })}>
+            <Save className="size-4" aria-hidden="true" />
+            <span>Salvar evento</span>
+          </button>
+        }
+      />
 
       <div
         role="tablist"
         aria-label="Etapas do cadastro de evento"
-        className="flex flex-wrap gap-2 rounded-2xl border border-gray-100 bg-white p-2 shadow-xs"
+        className="flex flex-wrap gap-1 rounded-xl border border-gray-200/70 bg-white p-1.5 shadow-xs"
       >
         {EVENT_TABS.map(({ id: tabId, label, icon: Icon }) => {
           const active = activeTab === tabId
@@ -243,10 +247,10 @@ export function AdminEventFormPage() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tabId)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold whitespace-nowrap transition-colors sm:text-sm ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:text-sm ${
                 active
-                  ? 'bg-brand text-white shadow-xs'
-                  : 'text-gray-600 hover:bg-brand-light hover:text-brand'
+                  ? 'bg-brand-light font-bold text-brand'
+                  : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800'
               }`}
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -271,7 +275,7 @@ export function AdminEventFormPage() {
                 type="text"
                 value={form.title}
                 onChange={(e) => handleTitleChange(e.target.value)}
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                className={adminInputClassName}
               />
             </label>
 
@@ -298,7 +302,7 @@ export function AdminEventFormPage() {
                     setSlugTouched(true)
                     setForm((prev) => ({ ...prev, slug: e.target.value }))
                   }}
-                  className="h-10 rounded-xl border border-gray-200 px-3 font-mono text-sm font-normal"
+                  className={`${adminInputClassName} font-mono`}
                 />
               </label>
             )}
@@ -306,29 +310,27 @@ export function AdminEventFormPage() {
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
             Categoria
-            <select
+            <AdminSelect
               value={form.categoryId}
               onChange={(e) => setForm((prev) => ({ ...prev, categoryId: e.target.value }))}
-              className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal"
             >
               {eventCategories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.nome}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
             Status
-            <select
+            <AdminSelect
               value={form.status}
               onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
-              className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal"
             >
               <option value="em_revisao">Em revisão</option>
               <option value="aprovado">Aprovado (no ar)</option>
-            </select>
+            </AdminSelect>
           </label>
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
@@ -339,7 +341,7 @@ export function AdminEventFormPage() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, startDate: fromDatetimeLocalValue(e.target.value) }))
               }
-              className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+              className={adminInputClassName}
             />
           </label>
 
@@ -351,7 +353,7 @@ export function AdminEventFormPage() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, endDate: fromDatetimeLocalValue(e.target.value) }))
               }
-              className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+              className={adminInputClassName}
             />
           </label>
 
@@ -361,7 +363,7 @@ export function AdminEventFormPage() {
               rows={4}
               value={form.description}
               onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-              className="rounded-xl border border-gray-200 p-3 text-sm font-normal"
+              className={adminTextareaClassName}
             />
           </label>
 
@@ -394,7 +396,7 @@ export function AdminEventFormPage() {
             <button
               type="button"
               onClick={() => handleModeChange('place')}
-              className={buttonClassName({
+              className={adminButtonClassName({
                 variant: locationMode === 'place' ? 'primary' : 'outline',
                 size: 'sm',
               })}
@@ -404,7 +406,7 @@ export function AdminEventFormPage() {
             <button
               type="button"
               onClick={() => handleModeChange('free')}
-              className={buttonClassName({
+              className={adminButtonClassName({
                 variant: locationMode === 'free' ? 'primary' : 'outline',
                 size: 'sm',
               })}
@@ -416,10 +418,9 @@ export function AdminEventFormPage() {
           {locationMode === 'place' ? (
             <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
               Local cadastrado
-              <select
+              <AdminSelect
                 value={form.placeId ?? ''}
                 onChange={(e) => setForm((prev) => ({ ...prev, placeId: e.target.value }))}
-                className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal"
               >
                 <option value="">Selecione um local...</option>
                 {places.map((p) => (
@@ -427,7 +428,7 @@ export function AdminEventFormPage() {
                     {p.name} ({p.address.neighborhood ?? 'Sem bairro'})
                   </option>
                 ))}
-              </select>
+              </AdminSelect>
             </label>
           ) : (
             <div className="flex flex-col gap-4">
@@ -451,7 +452,7 @@ export function AdminEventFormPage() {
                         },
                       }))
                     }
-                    className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                    className={adminInputClassName}
                   />
                 </label>
 
@@ -468,13 +469,13 @@ export function AdminEventFormPage() {
                           : null,
                       }))
                     }
-                    className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                    className={adminInputClassName}
                   />
                 </label>
 
                 <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
                   Bairro
-                  <select
+                  <AdminSelect
                     value={form.freeLocation?.neighborhood ?? ''}
                     onChange={(e) =>
                       setForm((prev) => ({
@@ -484,7 +485,6 @@ export function AdminEventFormPage() {
                           : null,
                       }))
                     }
-                    className="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-normal"
                   >
                     <option value="">Não informado</option>
                     {neighborhoods.map((n) => (
@@ -492,7 +492,7 @@ export function AdminEventFormPage() {
                         {n.nome}
                       </option>
                     ))}
-                  </select>
+                  </AdminSelect>
                 </label>
               </div>
 
@@ -554,7 +554,7 @@ export function AdminEventFormPage() {
                       },
                     }))
                   }
-                  className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                  className={adminInputClassName}
                 />
               </label>
             )}
@@ -565,7 +565,7 @@ export function AdminEventFormPage() {
                 type="url"
                 value={form.ticketUrl ?? ''}
                 onChange={(e) => setForm((prev) => ({ ...prev, ticketUrl: e.target.value }))}
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                className={adminInputClassName}
               />
             </label>
           </div>
@@ -586,7 +586,7 @@ export function AdminEventFormPage() {
                     },
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                className={adminInputClassName}
               />
             </label>
 
@@ -605,7 +605,7 @@ export function AdminEventFormPage() {
                     },
                   }))
                 }
-                className="h-10 rounded-xl border border-gray-200 px-3 text-sm font-normal"
+                className={adminInputClassName}
               />
             </label>
 
@@ -663,7 +663,7 @@ export function AdminEventFormPage() {
           type="button"
           disabled={currentTabIndex <= 0}
           onClick={() => setActiveTab(EVENT_TABS[currentTabIndex - 1].id)}
-          className={`${buttonClassName({ variant: 'outline', size: 'sm' })} disabled:cursor-not-allowed disabled:opacity-40`}
+          className={`${adminButtonClassName({ variant: 'outline', size: 'sm' })} disabled:cursor-not-allowed disabled:opacity-40`}
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           <span>Etapa anterior</span>
@@ -673,7 +673,7 @@ export function AdminEventFormPage() {
           <button
             type="button"
             onClick={() => setActiveTab(EVENT_TABS[currentTabIndex + 1].id)}
-            className={buttonClassName({ variant: 'soft', size: 'sm' })}
+            className={adminButtonClassName({ variant: 'soft', size: 'sm' })}
           >
             <span>Próxima etapa</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />

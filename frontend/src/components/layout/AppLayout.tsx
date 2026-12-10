@@ -4,6 +4,7 @@ import {
   Heart,
   Home,
   Search,
+  ShieldCheck,
   User,
   UserCheck,
   type LucideIcon,
@@ -131,6 +132,18 @@ export function AppLayout() {
               <Search className="size-3.5" aria-hidden="true" />
               <span className="sr-only">Buscar</span>
             </NavLink>
+
+            {/* Atalho para o painel administrativo exibido apenas em desenvolvimento */}
+            {import.meta.env.DEV && (
+              <Link
+                to="/admin"
+                title="Painel Administrativo (visível apenas em desenvolvimento)"
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-brand/25 bg-brand-light px-2.5 text-xs font-bold text-brand transition-colors hover:bg-brand hover:text-white"
+              >
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                <span>Admin</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
