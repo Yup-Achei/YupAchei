@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Calendar,
   CheckCircle2,
@@ -6,7 +6,6 @@ import {
   Globe,
   Layers,
   LayoutDashboard,
-  Lock,
   LogOut,
   MapPin,
   Menu,
@@ -14,9 +13,10 @@ import {
 } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
-import { buttonClassName, panelClassName } from '@/components/ui/styles'
-import { isAdminUnlocked, lockAdmin, unlockAdmin } from '@/features/admin/adminAuth'
+import { BrandLogo } from '@/components/ui/BrandLogo'
+import { isAdminUnlocked, lockAdmin } from '@/features/admin/adminAuth'
 import { subscribeAdminToast } from '@/features/admin/adminToast'
+import { AdminLoginGate } from '@/features/admin/components/AdminLoginGate'
 
 const navGroups = [
   {
@@ -78,31 +78,9 @@ function getBreadcrumb(pathname: string): BreadcrumbItem[] {
   return [{ label: 'Painel' }]
 }
 
-function BrandMark() {
-  return (
-    <svg viewBox="0 0 60 60" className="size-9 shrink-0" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="yupAdminGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#9d4edd" />
-          <stop offset="100%" stopColor="#7209b7" />
-        </linearGradient>
-      </defs>
-      <rect x="6" y="6" width="48" height="48" rx="14" fill="url(#yupAdminGrad)" />
-      <path
-        d="M30 16C24.477 16 20 20.477 20 26C20 33 30 44 30 44C30 44 40 33 40 26C40 20.477 35.523 16 30 16ZM30 30C27.79 30 26 28.21 26 26C26 23.79 27.79 22 30 22C32.21 22 34 23.79 34 26C34 28.21 32.21 30 30 30Z"
-        fill="white"
-        fillRule="evenodd"
-        clipRule="evenodd"
-      />
-    </svg>
-  )
-}
-
 export function AdminLayout() {
   const location = useLocation()
   const [unlocked, setUnlocked] = useState<boolean>(() => isAdminUnlocked())
-  const [keyInput, setKeyInput] = useState('')
-  const [error, setError] = useState<string | null>(null)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -119,71 +97,13 @@ export function AdminLayout() {
     }
   }, [])
 
-  function handleUnlock(event: FormEvent) {
-    event.preventDefault()
-    if (unlockAdmin(keyInput)) {
-      setUnlocked(true)
-      setError(null)
-      setKeyInput('')
-      return
-    }
-    setError('Chave de acesso incorreta. Tente novamente.')
-  }
-
   function handleLock() {
     lockAdmin()
     setUnlocked(false)
-    setError(null)
   }
 
   if (!unlocked) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-linear-to-br from-brand-light/50 via-white to-[#f6f7fb] px-4">
-        <div className={`${panelClassName} w-full max-w-md p-6 sm:p-8`}>
-          <div className="mb-6 flex flex-col items-center text-center">
-            <BrandMark />
-            <h1 className="mt-4 text-xl font-extrabold text-gray-900">Painel Administrativo</h1>
-            <p className="mt-1 text-sm text-gray-500">
-              Área restrita da equipe. Informe sua chave para gerenciar locais e eventos.
-            </p>
-          </div>
-
-          <form onSubmit={handleUnlock} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5 text-sm font-semibold text-gray-700">
-              <span className="flex items-center gap-1.5">
-                <Lock className="size-3.5 text-brand" aria-hidden="true" />
-                Chave de acesso
-              </span>
-              <input
-                type="password"
-                value={keyInput}
-                onChange={(e) => setKeyInput(e.target.value)}
-                placeholder="Digite a chave da equipe"
-                autoComplete="current-password"
-                className="h-11 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-normal text-gray-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-              />
-            </label>
-
-            {error && (
-              <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                {error}
-              </p>
-            )}
-
-            <button type="submit" className={buttonClassName({ variant: 'primary', size: 'lg' })}>
-              Entrar no painel
-            </button>
-
-            <Link
-              to="/"
-              className="mt-1 text-center text-xs font-semibold text-gray-500 transition-colors hover:text-brand"
-            >
-              Voltar para o site
-            </Link>
-          </form>
-        </div>
-      </div>
-    )
+    return <AdminLoginGate onUnlock={() => setUnlocked(true)} />
   }
 
   const breadcrumbs = getBreadcrumb(location.pathname)
@@ -197,7 +117,7 @@ export function AdminLayout() {
             onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2"
           >
-            <BrandMark />
+            <BrandLogo />
             <div className="flex flex-col">
               <span className="text-lg leading-none font-extrabold tracking-tighter text-white">
                 Yup<span className="text-[#b794f4]">Achei</span>
@@ -330,7 +250,11 @@ export function AdminLayout() {
                           {crumb.label}
                         </Link>
                       ) : (
-                        <span className={isLast ? 'font-bold text-[#1e1b4b]' : 'font-medium text-[#1e1b4b]/65'}>
+                        <span
+                          className={
+                            isLast ? 'font-bold text-[#1e1b4b]' : 'font-medium text-[#1e1b4b]/65'
+                          }
+                        >
                           {crumb.label}
                         </span>
                       )}

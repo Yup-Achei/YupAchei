@@ -12,6 +12,7 @@ import {
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { CitySelect } from '@/components/layout/CitySelect'
+import { BrandLogo } from '@/components/ui/BrandLogo'
 
 interface NavItem {
   label: string
@@ -38,40 +39,7 @@ export function AppLayout() {
       <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 lg:max-w-6xl xl:max-w-7xl">
           <Link to="/" className="flex shrink-0 items-center gap-1">
-            {/* Ícone com degradê e ponto central nítido */}
-            <svg
-              viewBox="0 0 60 60"
-              className="size-9 shrink-0"
-              fill="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient
-                  id="yupHeaderGrad"
-                  x1="0%"
-                  y1="0%"
-                  x2="100%"
-                  y2="100%"
-                >
-                  <stop offset="0%" stopColor="#9d4edd" />
-                  <stop offset="100%" stopColor="#7209b7" />
-                </linearGradient>
-              </defs>
-              <rect
-                x="6"
-                y="6"
-                width="48"
-                height="48"
-                rx="14"
-                fill="url(#yupHeaderGrad)"
-              />
-              <path
-                d="M30 16C24.477 16 20 20.477 20 26C20 33 30 44 30 44C30 44 40 33 40 26C40 20.477 35.523 16 30 16ZM30 30C27.79 30 26 28.21 26 26C26 23.79 27.79 22 30 22C32.21 22 34 23.79 34 26C34 28.21 32.21 30 30 30Z"
-                fill="white"
-                fillRule="evenodd"
-                clipRule="evenodd"
-              />
-            </svg>
+            <BrandLogo />
 
             {/* Texto com cores distintas: Yup em #1e1b4b e Achei em text-brand */}
             <span className="sr-only">YupAchei</span>

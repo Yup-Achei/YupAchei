@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, Info, MapPin, Save, Ticket } from 'lucide-react'
+import { ArrowLeft, Info, MapPin, Save, Ticket } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { panelClassName } from '@/components/ui/styles'
@@ -9,40 +9,31 @@ import {
   saveAdminEvent,
   slugify,
 } from '@/features/admin/adminStore'
+import { adminButtonClassName } from '@/features/admin/adminStyles'
 import { showAdminToast } from '@/features/admin/adminToast'
-import { AdminCoordinatePicker } from '@/features/admin/components/AdminCoordinatePicker'
 import {
-  adminButtonClassName,
-  adminInputClassName,
-  adminTextareaClassName,
-} from '@/features/admin/adminStyles'
-import { AdminPageHeader, AdminSelect } from '@/features/admin/components/AdminListUi'
-import { ImageUploadField } from '@/features/admin/components/ImageUploadField'
-import { listOfficialNeighborhoods } from '@/features/neighborhoods/neighborhoods'
+  AdminFormStepFooter,
+  AdminFormTabs,
+  type AdminFormTab,
+} from '@/features/admin/components/AdminFormParts'
+import { AdminPageHeader } from '@/features/admin/components/AdminListUi'
+import { EventBasicSection } from '@/features/admin/components/eventFormSections/EventBasicSection'
+import { EventDetailsSection } from '@/features/admin/components/eventFormSections/EventDetailsSection'
+import { EventLocationSection } from '@/features/admin/components/eventFormSections/EventLocationSection'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import categoriasJson from '@/mocks/categorias.json'
-import tagsJson from '@/mocks/tags.json'
 import type { EventDto } from '@/types/api'
 
-const eventCategories = categoriasJson.filter((c) => c.tipos.includes('evento'))
+type EventTabId = 'basic' | 'location' | 'details'
 
-const EVENT_TABS = [
+const EVENT_TABS: readonly AdminFormTab<EventTabId>[] = [
   { id: 'basic', label: '1. Básico', icon: Info },
   { id: 'location', label: '2. Onde acontece', icon: MapPin },
   { id: 'details', label: '3. Ingresso e Foto', icon: Ticket },
-] as const
+]
 
-type EventTabId = (typeof EVENT_TABS)[number]['id']
-
-function toDatetimeLocalValue(iso: string): string {
-  if (!iso) return ''
-  return iso.slice(0, 16)
-}
-
-function fromDatetimeLocalValue(local: string): string {
-  if (!local) return ''
-  return local.length === 16 ? `${local}:00-04:00` : local
-}
+const defaultEventCategory =
+  categoriasJson.find((c) => c.tipos.includes('evento'))?.id ?? 'cultura'
 
 function createEmptyEvent(): EventDto {
   const now = new Date()
@@ -52,7 +43,7 @@ function createEmptyEvent(): EventDto {
     slug: '',
     isSimulated: false,
     title: '',
-    categoryId: eventCategories[0]?.id ?? 'cultura',
+    categoryId: defaultEventCategory,
     description: '',
     startDate: `${now.toISOString().slice(0, 16)}:00-04:00`,
     endDate: `${plus2h.toISOString().slice(0, 16)}:00-04:00`,
@@ -82,7 +73,6 @@ export function AdminEventFormPage() {
   useDocumentTitle(isEditing ? 'Editar Evento | Admin' : 'Novo Evento | Admin')
 
   const places = useMemo(() => listAdminPlaces(), [])
-  const neighborhoods = useMemo(() => listOfficialNeighborhoods(), [])
   const existing = useMemo(() => (id ? getAdminEventById(id) : null), [id])
 
   const [form, setForm] = useState<EventDto>(() => existing ?? createEmptyEvent())
@@ -108,24 +98,14 @@ export function AdminEventFormPage() {
     )
   }
 
-  const currentTabIndex = EVENT_TABS.findIndex((t) => t.id === activeTab)
-
   function handleTitleChange(title: string) {
-    setForm((prev) => ({
-      ...prev,
-      title,
-      slug: slugTouched ? prev.slug : slugify(title),
-    }))
+    setForm((prev) => ({ ...prev, title, slug: slugTouched ? prev.slug : slugify(title) }))
   }
 
   function handleModeChange(mode: 'place' | 'free') {
     setLocationMode(mode)
     if (mode === 'place') {
-      setForm((prev) => ({
-        ...prev,
-        placeId: prev.placeId || places[0]?.id || '',
-        freeLocation: null,
-      }))
+      setForm((prev) => ({ ...prev, placeId: prev.placeId || places[0]?.id || '', freeLocation: null }))
     } else {
       setForm((prev) => ({
         ...prev,
@@ -233,32 +213,12 @@ export function AdminEventFormPage() {
         }
       />
 
-      <div
-        role="tablist"
-        aria-label="Etapas do cadastro de evento"
-        className="flex flex-wrap gap-1 rounded-xl border border-gray-200/70 bg-white p-1.5 shadow-xs"
-      >
-        {EVENT_TABS.map(({ id: tabId, label, icon: Icon }) => {
-          const active = activeTab === tabId
-          return (
-            <button
-              key={tabId}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tabId)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:text-sm ${
-                active
-                  ? 'bg-brand-light font-bold text-brand'
-                  : 'text-gray-500 hover:bg-gray-50 hover:text-gray-800'
-              }`}
-            >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          )
-        })}
-      </div>
+      <AdminFormTabs
+        tabs={EVENT_TABS}
+        activeTab={activeTab}
+        onSelect={setActiveTab}
+        ariaLabel="Etapas do cadastro de evento"
+      />
 
       {error && (
         <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
@@ -267,419 +227,49 @@ export function AdminEventFormPage() {
       )}
 
       {activeTab === 'basic' && (
-        <section className={`${panelClassName} grid grid-cols-1 gap-4 p-6 md:grid-cols-2`}>
-          <div className="flex flex-col gap-1.5 md:col-span-2">
-            <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-              Título *
-              <input
-                type="text"
-                value={form.title}
-                onChange={(e) => handleTitleChange(e.target.value)}
-                className={adminInputClassName}
-              />
-            </label>
-
-            {!editingSlug ? (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                <span>
-                  Link: <span className="font-mono text-gray-700">/evento/{form.slug || '...'}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingSlug(true)}
-                  className="font-semibold text-brand hover:underline"
-                >
-                  Alterar link
-                </button>
-              </div>
-            ) : (
-              <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-                Endereço amigável (slug)
-                <input
-                  type="text"
-                  value={form.slug}
-                  onChange={(e) => {
-                    setSlugTouched(true)
-                    setForm((prev) => ({ ...prev, slug: e.target.value }))
-                  }}
-                  className={`${adminInputClassName} font-mono`}
-                />
-              </label>
-            )}
-          </div>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-            Categoria
-            <AdminSelect
-              value={form.categoryId}
-              onChange={(e) => setForm((prev) => ({ ...prev, categoryId: e.target.value }))}
-            >
-              {eventCategories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.nome}
-                </option>
-              ))}
-            </AdminSelect>
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-            Status
-            <AdminSelect
-              value={form.status}
-              onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}
-            >
-              <option value="em_revisao">Em revisão</option>
-              <option value="aprovado">Aprovado (no ar)</option>
-            </AdminSelect>
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-            Início *
-            <input
-              type="datetime-local"
-              value={toDatetimeLocalValue(form.startDate)}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, startDate: fromDatetimeLocalValue(e.target.value) }))
-              }
-              className={adminInputClassName}
-            />
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-            Término *
-            <input
-              type="datetime-local"
-              value={toDatetimeLocalValue(form.endDate)}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, endDate: fromDatetimeLocalValue(e.target.value) }))
-              }
-              className={adminInputClassName}
-            />
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700 md:col-span-2">
-            Descrição *
-            <textarea
-              rows={4}
-              value={form.description}
-              onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-              className={adminTextareaClassName}
-            />
-          </label>
-
-          <div className="flex flex-wrap gap-6 md:col-span-2">
-            <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-              <input
-                type="checkbox"
-                checked={form.isFeatured}
-                onChange={(e) => setForm((prev) => ({ ...prev, isFeatured: e.target.checked }))}
-                className="size-4 accent-brand"
-              />
-              Evento em destaque
-            </label>
-            <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-              <input
-                type="checkbox"
-                checked={form.isSponsored}
-                onChange={(e) => setForm((prev) => ({ ...prev, isSponsored: e.target.checked }))}
-                className="size-4 accent-brand"
-              />
-              Evento patrocinado
-            </label>
-          </div>
-        </section>
+        <EventBasicSection
+          form={form}
+          editingSlug={editingSlug}
+          onStartEditSlug={() => setEditingSlug(true)}
+          onTitleChange={handleTitleChange}
+          onSlugChange={(slug) => {
+            setSlugTouched(true)
+            setForm((prev) => ({ ...prev, slug }))
+          }}
+          onUpdate={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+        />
       )}
 
       {activeTab === 'location' && (
-        <section className={`${panelClassName} flex flex-col gap-4 p-6`}>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => handleModeChange('place')}
-              className={adminButtonClassName({
-                variant: locationMode === 'place' ? 'primary' : 'outline',
-                size: 'sm',
-              })}
-            >
-              Vincular a local cadastrado
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeChange('free')}
-              className={adminButtonClassName({
-                variant: locationMode === 'free' ? 'primary' : 'outline',
-                size: 'sm',
-              })}
-            >
-              Endereço avulso
-            </button>
-          </div>
-
-          {locationMode === 'place' ? (
-            <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-              Local cadastrado
-              <AdminSelect
-                value={form.placeId ?? ''}
-                onChange={(e) => setForm((prev) => ({ ...prev, placeId: e.target.value }))}
-              >
-                <option value="">Selecione um local...</option>
-                {places.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.address.neighborhood ?? 'Sem bairro'})
-                  </option>
-                ))}
-              </AdminSelect>
-            </label>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-                  Nome do local avulso *
-                  <input
-                    type="text"
-                    value={form.freeLocation?.name ?? ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        freeLocation: {
-                          name: e.target.value,
-                          addressText: prev.freeLocation?.addressText ?? '',
-                          neighborhood: prev.freeLocation?.neighborhood ?? '',
-                          coordinates: prev.freeLocation?.coordinates ?? {
-                            lat: -8.7612,
-                            lng: -63.9039,
-                          },
-                        },
-                      }))
-                    }
-                    className={adminInputClassName}
-                  />
-                </label>
-
-                <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-                  Endereço resumido
-                  <input
-                    type="text"
-                    value={form.freeLocation?.addressText ?? ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        freeLocation: prev.freeLocation
-                          ? { ...prev.freeLocation, addressText: e.target.value }
-                          : null,
-                      }))
-                    }
-                    className={adminInputClassName}
-                  />
-                </label>
-
-                <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-                  Bairro
-                  <AdminSelect
-                    value={form.freeLocation?.neighborhood ?? ''}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        freeLocation: prev.freeLocation
-                          ? { ...prev.freeLocation, neighborhood: e.target.value }
-                          : null,
-                      }))
-                    }
-                  >
-                    <option value="">Não informado</option>
-                    {neighborhoods.map((n) => (
-                      <option key={n.id} value={n.nome}>
-                        {n.nome}
-                      </option>
-                    ))}
-                  </AdminSelect>
-                </label>
-              </div>
-
-              {form.freeLocation && (
-                <AdminCoordinatePicker
-                  value={form.freeLocation.coordinates}
-                  onChange={(coordinates) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      freeLocation: prev.freeLocation
-                        ? { ...prev.freeLocation, coordinates }
-                        : null,
-                    }))
-                  }
-                />
-              )}
-            </div>
-          )}
-        </section>
+        <EventLocationSection
+          locationMode={locationMode}
+          placeId={form.placeId}
+          freeLocation={form.freeLocation}
+          places={places}
+          onModeChange={handleModeChange}
+          onPlaceChange={(placeId) => setForm((prev) => ({ ...prev, placeId }))}
+          onFreeLocationChange={(freeLocation) =>
+            setForm((prev) => ({ ...prev, freeLocation }))
+          }
+        />
       )}
 
       {activeTab === 'details' && (
-        <section className={`${panelClassName} flex flex-col gap-5 p-6`}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-              <input
-                type="checkbox"
-                checked={form.priceRange.isFree}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    priceRange: {
-                      ...prev.priceRange,
-                      isFree: e.target.checked,
-                      minAmount: e.target.checked ? 0 : prev.priceRange.minAmount,
-                      maxAmount: e.target.checked ? 0 : prev.priceRange.maxAmount,
-                    },
-                  }))
-                }
-                className="size-4 accent-brand"
-              />
-              Evento gratuito
-            </label>
-
-            {!form.priceRange.isFree && (
-              <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-                Valor mínimo (R$)
-                <input
-                  type="number"
-                  min={0}
-                  value={form.priceRange.minAmount}
-                  onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      priceRange: {
-                        ...prev.priceRange,
-                        minAmount: Number(e.target.value),
-                        maxAmount: Number(e.target.value),
-                      },
-                    }))
-                  }
-                  className={adminInputClassName}
-                />
-              </label>
-            )}
-
-            <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-              Link de ingresso
-              <input
-                type="url"
-                value={form.ticketUrl ?? ''}
-                onChange={(e) => setForm((prev) => ({ ...prev, ticketUrl: e.target.value }))}
-                className={adminInputClassName}
-              />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 border-t border-gray-100 pt-4 sm:grid-cols-3">
-            <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-              Organizador
-              <input
-                type="text"
-                value={form.organizer?.name ?? ''}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    organizer: {
-                      name: e.target.value,
-                      publicContact: prev.organizer?.publicContact ?? '',
-                      isVerified: prev.organizer?.isVerified ?? false,
-                    },
-                  }))
-                }
-                className={adminInputClassName}
-              />
-            </label>
-
-            <label className="flex flex-col gap-1 text-xs font-semibold text-gray-700">
-              Contato público
-              <input
-                type="text"
-                value={form.organizer?.publicContact ?? ''}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    organizer: {
-                      name: prev.organizer?.name ?? '',
-                      publicContact: e.target.value,
-                      isVerified: prev.organizer?.isVerified ?? false,
-                    },
-                  }))
-                }
-                className={adminInputClassName}
-              />
-            </label>
-
-            <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold text-gray-700">
-              <input
-                type="checkbox"
-                checked={form.organizer?.isVerified ?? false}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    organizer: {
-                      name: prev.organizer?.name ?? '',
-                      publicContact: prev.organizer?.publicContact ?? '',
-                      isVerified: e.target.checked,
-                    },
-                  }))
-                }
-                className="size-4 accent-brand"
-              />
-              Organizador verificado
-            </label>
-          </div>
-
-          <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-            {tagsJson.map((tag) => {
-              const active = form.tags.includes(tag.id)
-              return (
-                <button
-                  key={tag.id}
-                  type="button"
-                  onClick={() => toggleTag(tag.id)}
-                  aria-pressed={active}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'bg-brand text-white'
-                      : 'border border-gray-200 bg-white text-gray-700 hover:border-brand/40'
-                  }`}
-                >
-                  {tag.nome}
-                </button>
-              )
-            })}
-          </div>
-
-          <ImageUploadField
-            label="Imagem do evento"
-            value={form.image}
-            onChange={(image) => setForm((prev) => ({ ...prev, image }))}
-          />
-        </section>
+        <EventDetailsSection
+          priceRange={form.priceRange}
+          ticketUrl={form.ticketUrl}
+          organizer={form.organizer}
+          tags={form.tags}
+          image={form.image}
+          onPriceRangeChange={(priceRange) => setForm((prev) => ({ ...prev, priceRange }))}
+          onTicketUrlChange={(ticketUrl) => setForm((prev) => ({ ...prev, ticketUrl }))}
+          onOrganizerChange={(organizer) => setForm((prev) => ({ ...prev, organizer }))}
+          onToggleTag={toggleTag}
+          onImageChange={(image) => setForm((prev) => ({ ...prev, image }))}
+        />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-xs">
-        <button
-          type="button"
-          disabled={currentTabIndex <= 0}
-          onClick={() => setActiveTab(EVENT_TABS[currentTabIndex - 1].id)}
-          className={`${adminButtonClassName({ variant: 'outline', size: 'sm' })} disabled:cursor-not-allowed disabled:opacity-40`}
-        >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
-          <span>Etapa anterior</span>
-        </button>
-
-        {currentTabIndex < EVENT_TABS.length - 1 && (
-          <button
-            type="button"
-            onClick={() => setActiveTab(EVENT_TABS[currentTabIndex + 1].id)}
-            className={adminButtonClassName({ variant: 'soft', size: 'sm' })}
-          >
-            <span>Próxima etapa</span>
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </button>
-        )}
-      </div>
+      <AdminFormStepFooter tabs={EVENT_TABS} activeTab={activeTab} onSelect={setActiveTab} />
     </form>
   )
 }

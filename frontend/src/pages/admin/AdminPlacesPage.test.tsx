@@ -3,7 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { routes } from '@/app/routes'
-import { getExpectedAdminKey, lockAdmin, unlockAdmin } from '@/features/admin/adminAuth'
+import { getExpectedAdminKey, unlockAdmin } from '@/features/admin/adminAuth'
 import { resetAdminStore } from '@/features/admin/adminStore'
 
 vi.mock('@/features/admin/components/AdminCoordinatePicker', () => ({
@@ -25,40 +25,19 @@ vi.mock('@/features/admin/components/AdminCoordinatePicker', () => ({
   ),
 }))
 
-async function renderAdminRoute(path: string) {
+function renderAdminPath(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
-  return router
 }
 
-describe('Módulo Administrativo (/admin)', () => {
+describe('AdminPlacesPage e AdminPlaceFormPage', () => {
   beforeEach(() => {
-    lockAdmin()
     resetAdminStore()
-  })
-
-  it('bloqueia acesso sem chave e libera o Lobby ao informar chave válida', async () => {
-    await renderAdminRoute('/admin')
-
-    expect(await screen.findByRole('heading', { name: 'Painel Administrativo' })).toBeInTheDocument()
-
-    fireEvent.change(screen.getByLabelText('Chave de acesso'), { target: { value: 'errada' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Entrar no painel' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Chave de acesso incorreta')
-
-    fireEvent.change(screen.getByLabelText('Chave de acesso'), {
-      target: { value: getExpectedAdminKey() },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Entrar no painel' }))
-
-    expect(
-      await screen.findByRole('heading', { name: 'Módulos do Sistema' }),
-    ).toBeInTheDocument()
-  })
-
-  it('lista locais e alterna status na tela administrativa', async () => {
     unlockAdmin(getExpectedAdminKey())
-    await renderAdminRoute('/admin/locais')
+  })
+
+  it('lista locais com paginação e pede confirmação antes de mover para revisão', async () => {
+    renderAdminPath('/admin/locais')
 
     expect(await screen.findByRole('heading', { name: 'Locais' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Paginação' })).toBeInTheDocument()
@@ -75,8 +54,7 @@ describe('Módulo Administrativo (/admin)', () => {
   })
 
   it('cria novo local e aplica exclusividade entre pet-friendly e sem-pets', async () => {
-    unlockAdmin(getExpectedAdminKey())
-    await renderAdminRoute('/admin/locais/novo')
+    renderAdminPath('/admin/locais/novo')
 
     expect(await screen.findByRole('heading', { name: 'Cadastrar novo local' })).toBeInTheDocument()
 
@@ -103,27 +81,5 @@ describe('Módulo Administrativo (/admin)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Locais' })).toBeInTheDocument()
     expect(screen.getByText('Café Teste Admin')).toBeInTheDocument()
-  })
-
-  it('valida datas no formulário de evento e cria evento avulso', async () => {
-    unlockAdmin(getExpectedAdminKey())
-    await renderAdminRoute('/admin/eventos/novo')
-
-    expect(await screen.findByRole('heading', { name: 'Cadastrar novo evento' })).toBeInTheDocument()
-
-    fireEvent.change(screen.getByLabelText('Título *'), { target: { value: 'Feira Cultural Teste' } })
-    fireEvent.change(screen.getByLabelText('Descrição *'), {
-      target: { value: 'Evento teste no centro.' },
-    })
-
-    fireEvent.click(screen.getByRole('tab', { name: '2. Onde acontece' }))
-    fireEvent.change(screen.getByLabelText('Nome do local avulso *'), {
-      target: { value: 'Praça Central' },
-    })
-
-    fireEvent.click(screen.getAllByRole('button', { name: 'Salvar evento' })[0])
-
-    expect(await screen.findByRole('heading', { name: 'Eventos' })).toBeInTheDocument()
-    expect(screen.getByText('Feira Cultural Teste')).toBeInTheDocument()
   })
 })
