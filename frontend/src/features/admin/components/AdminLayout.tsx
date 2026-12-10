@@ -3,7 +3,7 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
-  ExternalLink,
+  Globe,
   Layers,
   LayoutDashboard,
   Lock,
@@ -344,8 +344,8 @@ export function AdminLayout() {
               to="/"
               className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-brand/20 bg-white px-3 text-xs font-bold text-[#1e1b4b] shadow-2xs transition-colors hover:border-brand hover:bg-brand hover:text-white"
             >
-              <ExternalLink className="size-3.5" aria-hidden="true" />
-              <span>Ver site público</span>
+              <Globe className="size-3.5" aria-hidden="true" />
+              <span>Ver site</span>
             </Link>
           </div>
         </header>
