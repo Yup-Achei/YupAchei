@@ -85,6 +85,11 @@ npm run build
 npm run lint
 ```
 
+#### Painel Administrativo (`/admin`)
+
+- **Acesso local:** `http://localhost:5173/admin` (em modo de desenvolvimento, o cabeçalho público exibe um botão `Admin` como atalho; no build de produção esse atalho é removido).
+- **Chave provisória:** `yup-admin-dev` (ou defina `VITE_ADMIN_KEY` no `.env` do `frontend/`). Solução temporária até a autenticação oficial (`KAN-39` / `KAN-40`).
+
 ### Docker Compose
 
 > ⚠️ **Status:** *Estrutura descritiva inicial configurada. A validação completa da execução dos containers em ambiente integrado está pendente de definição de infraestrutura e serviços adicionais.*

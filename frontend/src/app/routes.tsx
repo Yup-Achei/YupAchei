@@ -14,6 +14,57 @@ import { SearchPage } from '@/pages/SearchPage'
 
 export const routes: RouteObject[] = [
   {
+    path: '/admin',
+    lazy: async () => ({
+      Component: (await import('@/features/admin/components/AdminLayout')).AdminLayout,
+    }),
+    ErrorBoundary: ErrorPage,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('@/pages/admin/AdminLobbyPage')).AdminLobbyPage,
+        }),
+      },
+      {
+        path: 'locais',
+        lazy: async () => ({
+          Component: (await import('@/pages/admin/AdminPlacesPage')).AdminPlacesPage,
+        }),
+      },
+      {
+        path: 'locais/novo',
+        lazy: async () => ({
+          Component: (await import('@/pages/admin/AdminPlaceFormPage')).AdminPlaceFormPage,
+        }),
+      },
+      {
+        path: 'locais/:id/editar',
+        lazy: async () => ({
+          Component: (await import('@/pages/admin/AdminPlaceFormPage')).AdminPlaceFormPage,
+        }),
+      },
+      {
+        path: 'eventos',
+        lazy: async () => ({
+          Component: (await import('@/pages/admin/AdminEventsPage')).AdminEventsPage,
+        }),
+      },
+      {
+        path: 'eventos/novo',
+        lazy: async () => ({
+          Component: (await import('@/pages/admin/AdminEventFormPage')).AdminEventFormPage,
+        }),
+      },
+      {
+        path: 'eventos/:id/editar',
+        lazy: async () => ({
+          Component: (await import('@/pages/admin/AdminEventFormPage')).AdminEventFormPage,
+        }),
+      },
+    ],
+  },
+  {
     path: '/',
     Component: AppLayout,
     // Cobre falhas no próprio layout, quando não há cabeçalho nem menu para manter.
