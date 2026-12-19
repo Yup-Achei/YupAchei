@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { ArrowRight, Calendar, Layers, MapPin, Plus, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -5,6 +6,7 @@ import { listAdminEvents, listAdminPlaces } from '@/features/admin/adminStore'
 import { adminButtonClassName } from '@/features/admin/adminStyles'
 import { AdminPageHeader } from '@/features/admin/components/AdminListUi'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import type { EventDto, PlaceDto } from '@/types/api'
 
 interface AdminModuleCard {
   id: string
@@ -25,8 +27,40 @@ interface AdminModuleCard {
 export function AdminLobbyPage() {
   useDocumentTitle('Painel Administrativo')
 
-  const places = listAdminPlaces()
-  const events = listAdminEvents()
+  const [places, setPlaces] = useState<PlaceDto[]>([])
+  const [events, setEvents] = useState<EventDto[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        setLoading(true)
+        setError(null)
+        const [loadedPlaces, loadedEvents] = await Promise.all([
+          listAdminPlaces(controller.signal),
+          listAdminEvents(controller.signal),
+        ])
+        if (!active) return
+        setPlaces(loadedPlaces)
+        setEvents(loadedEvents)
+      } catch (err) {
+        if (!active || controller.signal.aborted) return
+        setError(err instanceof Error ? err.message : 'Falha ao carregar o painel administrativo.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void load()
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [])
 
   const modules: AdminModuleCard[] = [
     {
@@ -70,6 +104,12 @@ export function AdminLobbyPage() {
         subtitle="Selecione um módulo abaixo para gerenciar cadastros, revisões e configurações."
       />
 
+      {error && (
+        <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          {error}
+        </p>
+      )}
+
       <section
         aria-label="Módulos administrativos"
         className="grid grid-cols-1 gap-5 md:grid-cols-2"
@@ -103,13 +143,15 @@ export function AdminLobbyPage() {
                 <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#f6f5fa] p-2 text-center">
                   <div className="rounded-lg py-1.5">
                     <span className="text-[11px] font-medium text-gray-500">Total</span>
-                    <p className="text-lg font-extrabold text-gray-900">{mod.total}</p>
+                    <p className="text-lg font-extrabold text-gray-900">{loading ? '…' : mod.total}</p>
                   </div>
                   <div className="rounded-lg py-1.5">
                     <span className="text-[11px] font-medium text-gray-500">No ar</span>
-                    <p className="text-lg font-extrabold text-emerald-600">{mod.approved}</p>
+                    <p className="text-lg font-extrabold text-emerald-600">
+                      {loading ? '…' : mod.approved}
+                    </p>
                   </div>
-                  {mod.pending > 0 ? (
+                  {!loading && mod.pending > 0 ? (
                     <Link
                       to={mod.pendingTo}
                       title="Ver itens em revisão"
@@ -121,7 +163,7 @@ export function AdminLobbyPage() {
                   ) : (
                     <div className="rounded-lg py-1.5">
                       <span className="text-[11px] font-medium text-gray-500">Revisão</span>
-                      <p className="text-lg font-extrabold text-gray-400">0</p>
+                      <p className="text-lg font-extrabold text-gray-400">{loading ? '…' : 0}</p>
                     </div>
                   )}
                 </div>

@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type DragEvent } from 'react'
-import { ImagePlus, Trash2, UploadCloud } from 'lucide-react'
+import { ImagePlus, Link2, Trash2, UploadCloud } from 'lucide-react'
 
+import { adminButtonClassName, adminFieldClassName } from '@/features/admin/adminStyles'
 import { uploadAdminImage } from '@/features/admin/mediaUploadService'
 
 interface BaseProps {
@@ -27,7 +28,24 @@ export function ImageUploadField(props: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
+  const [urlInput, setUrlInput] = useState('')
   const [error, setError] = useState<string | null>(null)
+
+  function handleAddUrl() {
+    const trimmed = urlInput.trim()
+    if (!trimmed) return
+    if (!/^https?:\/\/|^\//i.test(trimmed)) {
+      setError('Informe uma URL válida iniciando com http://, https:// ou /uploads/.')
+      return
+    }
+    setError(null)
+    if (props.multiple) {
+      props.onChange([...props.values, trimmed])
+    } else {
+      props.onChange(trimmed)
+    }
+    setUrlInput('')
+  }
 
   async function processFiles(files: FileList | null) {
     if (!files || files.length === 0) return
@@ -113,6 +131,27 @@ export function ImageUploadField(props: ImageUploadFieldProps) {
           onChange={(e) => void processFiles(e.target.files)}
           className="sr-only"
         />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <label className="relative flex flex-1 items-center">
+          <Link2 className="pointer-events-none absolute left-3 size-3.5 text-gray-400" aria-hidden="true" />
+          <input
+            type="url"
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            placeholder="Ou cole a URL da imagem (https://...)"
+            aria-label={`URL de ${props.label}`}
+            className={`${adminFieldClassName} pl-8`}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={handleAddUrl}
+          className={adminButtonClassName({ variant: 'outline', size: 'sm' })}
+        >
+          Adicionar URL
+        </button>
       </div>
 
       {isUploading && (

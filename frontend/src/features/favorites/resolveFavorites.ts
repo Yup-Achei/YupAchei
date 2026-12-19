@@ -13,17 +13,28 @@ export type FavoriteItem =
 export function resolveFavorites(
   entries: readonly FavoriteEntry[],
   now = new Date(),
+  availablePlaces?: readonly Place[],
+  availableEvents?: readonly Event[],
 ): FavoriteItem[] {
   const items: FavoriteItem[] = []
 
   for (const entry of entries) {
     if (entry.tipo === 'local') {
-      const place = findPlace(entry.id)
+      const place = availablePlaces
+        ? availablePlaces.find((p) => p.id === entry.id || p.slug === entry.id) ?? null
+        : findPlace(entry.id)
       if (place) {
         items.push({ tipo: 'local', id: entry.id, place })
       }
     } else {
-      const event = findEvent(entry.id, now)
+      const event = availableEvents
+        ? availableEvents.find(
+            (e) =>
+              (e.id === entry.id || e.slug === entry.id) &&
+              e.status === 'aprovado' &&
+              new Date(e.fim) >= now,
+          ) ?? null
+        : findEvent(entry.id, now)
       if (event) {
         items.push({ tipo: 'evento', id: entry.id, event })
       }

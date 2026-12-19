@@ -7,13 +7,15 @@ import { findCategory } from '@/features/categories/categories'
 import { FavoriteCardButton } from '@/features/favorites/components/FavoriteCardButton'
 import { formatEventPrice, formatEventShortDateTime } from '@/features/events/eventFormat'
 import { getEventLocationInfo, type Event } from '@/features/events/events'
+import type { Place } from '@/features/places/places'
 
 interface EventCardProps {
   event: Event
+  places?: readonly Place[]
 }
 
-export function EventCard({ event }: EventCardProps) {
-  const location = getEventLocationInfo(event)
+export function EventCard({ event, places }: EventCardProps) {
+  const location = getEventLocationInfo(event, places)
   const locationLabel = location.bairro ?? location.nome
   const categoryName = findCategory(event.categoriaId)?.nome ?? 'Evento'
   const priceLabel = formatEventPrice(event)

@@ -22,4 +22,5 @@ Toda decisão arquitetural significativa que altere padrões, tecnologias ou lim
 - **0002-codebase-language-english:** Identificadores de código em inglês; textos de negócio e documentação em português.
 - **[0003-rf06-autenticacao-no-mvp](0003-rf06-autenticacao-no-mvp.md):** O RF06 entra no MVP. Visitantes sem login apenas visualizam; favoritar e avaliar exigem login (KAN-28).
 - **[0004-mapa-leaflet-openstreetmap](0004-mapa-leaflet-openstreetmap.md):** Mapa do frontend com Leaflet, tiles do OpenStreetMap tingidos na cor da marca e carregamento sob demanda.
+- **[0005-admin-api-integracao-e-autenticacao-provisoria](0005-admin-api-integracao-e-autenticacao-provisoria.md):** Endpoints `/api/admin/*`, invalidação de `OutputCache`, proteção provisória por `X-Admin-Key` no servidor e upload via `IMediaStorageService`.
 

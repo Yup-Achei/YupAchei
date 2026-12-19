@@ -10,7 +10,9 @@ import { cardGridClassName, pageClassName } from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
 import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
-import { filterEvents, listEvents, type Event } from '@/features/events/events'
+import { filterEvents, type Event } from '@/features/events/events'
+import type { Place } from '@/features/places/places'
+import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
 
@@ -23,12 +25,13 @@ function formatEventsCount(count: number): string {
 
 interface EventsFeedProps {
   events: readonly Event[]
+  places: readonly Place[]
   hasActiveFilters: boolean
   onClearFilters: () => void
 }
 
 /** Grade paginada; recriada (via `key`) a cada mudança de filtro para voltar à 1ª página. */
-function EventsFeed({ events, hasActiveFilters, onClearFilters }: EventsFeedProps) {
+function EventsFeed({ events, places, hasActiveFilters, onClearFilters }: EventsFeedProps) {
   const { visible, hasMore, sentinelRef } = useInfiniteList(events, EVENTS_PAGE_SIZE)
 
   if (events.length === 0) {
@@ -51,7 +54,7 @@ function EventsFeed({ events, hasActiveFilters, onClearFilters }: EventsFeedProp
       <ul className={`${cardGridClassName} lg:grid-cols-2 xl:grid-cols-3`}>
         {visible.map((event) => (
           <li key={event.id}>
-            <EventCard event={event} />
+            <EventCard event={event} places={places} />
           </li>
         ))}
       </ul>
@@ -70,13 +73,19 @@ export function EventsPage() {
   const local = searchParams.get('local') ?? ''
 
   const categories = listCategories('evento')
-  const upcoming = listEvents()
+  const upcoming = useEvents()
+  const places = usePlaces()
   const heroImage = (upcoming.find((event) => event.destaque) ?? upcoming[0])?.imagem
-  const events = filterEvents({
-    categorias: selectedCategories,
-    date: data || undefined,
-    local: local || undefined,
-  })
+  const events = filterEvents(
+    {
+      categorias: selectedCategories,
+      date: data || undefined,
+      local: local || undefined,
+    },
+    undefined,
+    upcoming,
+    places,
+  )
 
   const activeFiltersCount =
     selectedCategories.length + (data ? 1 : 0) + (local.trim() ? 1 : 0)
@@ -173,6 +182,7 @@ export function EventsPage() {
           <EventsFeed
             key={searchParams.toString()}
             events={events}
+            places={places}
             hasActiveFilters={hasActiveFilters}
             onClearFilters={clearFilters}
           />

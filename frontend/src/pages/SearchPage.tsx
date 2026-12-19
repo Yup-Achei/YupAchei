@@ -12,7 +12,6 @@ import { pageClassName } from '@/components/ui/styles'
 import { listCategories } from '@/features/categories/categories'
 import { LazySearchMap } from '@/features/places/components/LazySearchMap'
 import { PlaceCompactCard } from '@/features/places/components/PlaceCompactCard'
-import { listPlaces } from '@/features/places/places'
 import {
   emptySearchFilters,
   parseSearchParams,
@@ -22,22 +21,22 @@ import {
   toSearchParams,
   type PlaceSearchFilters,
 } from '@/features/places/placeSearch'
+import { usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
 import { chipClassName } from '@/lib/chipClassName'
 
-function listPlaceNeighborhoods(): string[] {
-  const names = listPlaces().flatMap((place) => place.endereco.bairro ?? [])
-
-  return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'pt-BR'))
-}
-
 export function SearchPage() {
   useDocumentTitle('Busca')
 
+  const allPlaces = usePlaces()
+  const neighborhoods = [
+    ...new Set(allPlaces.flatMap((place) => place.endereco.bairro ?? [])),
+  ].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = parseSearchParams(searchParams)
-  const results = searchPlaces(listPlaces(), filters)
+  const results = searchPlaces(allPlaces, filters)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = results.find((place) => place.id === selectedId)
   // O local tocado no mapa vai para o início: aparece mesmo que ainda não tivesse sido carregado.
@@ -119,7 +118,7 @@ export function SearchPage() {
               className="h-10 w-full cursor-pointer rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 shadow-2xs focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none"
             >
               <option value="">Todos os bairros</option>
-              {listPlaceNeighborhoods().map((name) => (
+              {neighborhoods.map((name) => (
                 <option key={name}>{name}</option>
               ))}
             </select>

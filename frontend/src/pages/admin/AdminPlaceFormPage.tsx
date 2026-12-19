@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, Clock, Image as ImageIcon, Info, MapPin, Save } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 
@@ -73,14 +73,56 @@ export function AdminPlaceFormPage() {
 
   useDocumentTitle(isEditing ? 'Editar Local | Admin' : 'Novo Local | Admin')
 
-  const existing = useMemo(() => (id ? getAdminPlaceById(id) : null), [id])
-  const [form, setForm] = useState<PlaceDto>(() => existing ?? createEmptyPlace())
+  const [form, setForm] = useState<PlaceDto>(() => createEmptyPlace())
+  const [loading, setLoading] = useState(isEditing)
+  const [notFound, setNotFound] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [activeTab, setActiveTab] = useState<PlaceTabId>('basic')
   const [slugTouched, setSlugTouched] = useState(isEditing)
   const [editingSlug, setEditingSlug] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (isEditing && !existing) {
+  useEffect(() => {
+    if (!id) return
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        setLoading(true)
+        setNotFound(false)
+        setError(null)
+        const existing = await getAdminPlaceById(id!, controller.signal)
+        if (!active) return
+        if (!existing) {
+          setNotFound(true)
+          return
+        }
+        setForm(existing)
+      } catch (err) {
+        if (!active || controller.signal.aborted) return
+        setError(err instanceof Error ? err.message : 'Falha ao carregar local.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void load()
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [id])
+
+  if (loading) {
+    return (
+      <div className={`${panelClassName} p-6 text-sm text-gray-500`}>
+        Carregando dados do local...
+      </div>
+    )
+  }
+
+  if (isEditing && notFound) {
     return (
       <div className={`${panelClassName} p-6`}>
         <h1 className="text-xl font-bold text-gray-900">Local não encontrado</h1>
@@ -113,7 +155,7 @@ export function AdminPlaceFormPage() {
     })
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (!form.name.trim()) {
       setError('Informe o nome do local.')
@@ -136,32 +178,24 @@ export function AdminPlaceFormPage() {
       return
     }
 
-    setError(null)
-    const saved = saveAdminPlace({
-      ...form,
-      slug: form.slug.trim() || slugify(form.name),
-      address: {
-        ...form.address,
-        street: form.address.street?.trim() || null,
-        neighborhood: form.address.neighborhood?.trim() || null,
-        zipCode: form.address.zipCode?.trim() || null,
-      },
-      contact: {
-        instagram: form.contact.instagram?.trim() || null,
-        whatsApp: form.contact.whatsApp?.trim() || null,
-        phone: form.contact.phone?.trim() || null,
-        email: form.contact.email?.trim() || null,
-        website: form.contact.website?.trim() || null,
-      },
-      notes: form.notes?.trim() || null,
-    })
-
-    showAdminToast(isEditing ? `"${saved.name}" atualizado!` : `"${saved.name}" cadastrado!`)
-    navigate('/admin/locais')
+    try {
+      setSaving(true)
+      setError(null)
+      const saved = await saveAdminPlace({
+        ...form,
+        slug: form.slug.trim() || slugify(form.name),
+      })
+      showAdminToast(isEditing ? `"${saved.name}" atualizado!` : `"${saved.name}" cadastrado!`)
+      navigate('/admin/locais')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao salvar local.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-5">
       <AdminPageHeader
         title={isEditing ? form.name : 'Cadastrar novo local'}
         subtitle="Preencha as etapas abaixo e salve quando terminar"
@@ -175,9 +209,13 @@ export function AdminPlaceFormPage() {
           </Link>
         }
         actions={
-          <button type="submit" className={adminButtonClassName({ variant: 'primary', size: 'md' })}>
+          <button
+            type="submit"
+            disabled={saving}
+            className={`${adminButtonClassName({ variant: 'primary', size: 'md' })} disabled:opacity-60`}
+          >
             <Save className="size-4" aria-hidden="true" />
-            <span>Salvar local</span>
+            <span>{saving ? 'Salvando...' : 'Salvar local'}</span>
           </button>
         }
       />

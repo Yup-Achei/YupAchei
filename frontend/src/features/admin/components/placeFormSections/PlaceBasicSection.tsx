@@ -116,6 +116,51 @@ export function PlaceBasicSection({
         />
         Local patrocinado
       </label>
+
+      <div className="flex flex-col gap-2 border-t border-gray-100 pt-4 md:col-span-2">
+        <span className="text-xs font-semibold text-gray-700">Checklist editorial de verificação</span>
+        <div className="flex flex-wrap gap-5">
+          <label className="flex items-center gap-2 text-xs font-semibold text-gray-700">
+            <input
+              type="checkbox"
+              checked={form.verification.address}
+              onChange={(e) =>
+                onUpdate({
+                  verification: { ...form.verification, address: e.target.checked },
+                })
+              }
+              className="size-4 accent-brand"
+            />
+            Endereço verificado
+          </label>
+          <label className="flex items-center gap-2 text-xs font-semibold text-gray-700">
+            <input
+              type="checkbox"
+              checked={form.verification.schedule}
+              onChange={(e) =>
+                onUpdate({
+                  verification: { ...form.verification, schedule: e.target.checked },
+                })
+              }
+              className="size-4 accent-brand"
+            />
+            Horários verificados
+          </label>
+          <label className="flex items-center gap-2 text-xs font-semibold text-gray-700">
+            <input
+              type="checkbox"
+              checked={form.verification.coordinates}
+              onChange={(e) =>
+                onUpdate({
+                  verification: { ...form.verification, coordinates: e.target.checked },
+                })
+              }
+              className="size-4 accent-brand"
+            />
+            Mapa / coordenadas verificadas
+          </label>
+        </div>
+      </div>
     </section>
   )
 }

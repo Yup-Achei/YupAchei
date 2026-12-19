@@ -88,7 +88,7 @@ npm run lint
 #### Painel Administrativo (`/admin`)
 
 - **Acesso local:** `http://localhost:5173/admin` (em modo de desenvolvimento, o cabeçalho público exibe um botão `Admin` como atalho; no build de produção esse atalho é removido).
-- **Chave provisória:** `yup-admin-dev` (ou defina `VITE_ADMIN_KEY` no `.env` do `frontend/`). Solução temporária até a autenticação oficial (`KAN-39` / `KAN-40`).
+- **Chave provisória (validada no backend via `X-Admin-Key`):** `yup-admin-dev` em `Development` (ou configure `Admin:ApiKey` no backend via `user-secrets` / variável de ambiente `Admin__ApiKey`). Solução temporária até a autenticação oficial (`KAN-39` / `KAN-40`, ver [ADR 0005](docs/architecture/decisions/0005-admin-api-integracao-e-autenticacao-provisoria.md)).
 
 ### Docker Compose
 

@@ -35,11 +35,14 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<IAdminCatalogService, AdminCatalogService>();
         services.AddScoped<IRecommendationService, RecommendationService>();
         return services;
     }
 
-    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructureServices(
+        this IServiceCollection services,
+        string? uploadsDirectory = null)
     {
         services.AddSingleton<IPlaceRepository, InMemoryPlaceRepository>();
         services.AddSingleton<IEventRepository, InMemoryEventRepository>();
@@ -47,6 +50,14 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IUserRepository>(sp => sp.GetRequiredService<InMemoryUserRepository>());
         services.AddSingleton<IUserReviewRepository>(sp => sp.GetRequiredService<InMemoryUserRepository>());
         services.AddScoped<IRecommendationAgent, LocalRecommendationAgentService>();
+
+        var mediaOptions = new LocalMediaStorageOptions
+        {
+            UploadsDirectory = uploadsDirectory ?? Path.Combine(AppContext.BaseDirectory, "wwwroot", "uploads"),
+            PublicBasePath = "/uploads"
+        };
+        services.AddSingleton(mediaOptions);
+        services.AddSingleton<IMediaStorageService, LocalMediaStorageService>();
         return services;
     }
 }

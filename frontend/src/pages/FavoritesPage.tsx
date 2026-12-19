@@ -8,6 +8,7 @@ import { EventCard } from '@/features/events/components/EventCard'
 import { resolveFavorites, type FavoriteItem } from '@/features/favorites/resolveFavorites'
 import { useFavorites } from '@/features/favorites/useFavorites'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
+import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 type FavoritesTab = 'todos' | 'lugares' | 'eventos'
@@ -45,11 +46,13 @@ export function FavoritesPage() {
   useDocumentTitle('Meus Favoritos')
 
   const { entries } = useFavorites()
+  const places = usePlaces()
+  const events = useEvents()
   const [searchParams, setSearchParams] = useSearchParams()
   const rawTab = searchParams.get('tipo')
   const activeTab: FavoritesTab = rawTab === 'lugares' || rawTab === 'eventos' ? rawTab : 'todos'
 
-  const items = resolveFavorites(entries)
+  const items = resolveFavorites(entries, undefined, places, events)
   const visible = items.filter((item) => matchesTab(item, activeTab))
 
   const tabs: ContentTypeTab<FavoritesTab>[] = [
@@ -92,7 +95,11 @@ export function FavoritesPage() {
         <ul className={`${cardGridClassName} lg:grid-cols-4`}>
           {visible.map((item) => (
             <li key={`${item.tipo}-${item.id}`}>
-              {item.tipo === 'local' ? <PlaceCard place={item.place} /> : <EventCard event={item.event} />}
+              {item.tipo === 'local' ? (
+                <PlaceCard place={item.place} />
+              ) : (
+                <EventCard event={item.event} places={places} />
+              )}
             </li>
           ))}
         </ul>

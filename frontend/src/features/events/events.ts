@@ -2,7 +2,7 @@ import eventosJson from '@/mocks/eventos.json'
 
 import { listCategories } from '@/features/categories/categories'
 import { formatAddress } from '@/features/places/formatAddress'
-import { places, type Coordinates } from '@/features/places/places'
+import { places, type Coordinates, type Place } from '@/features/places/places'
 import { findTag } from '@/features/tags/tags'
 import { oneOf } from '@/lib/oneOf'
 import { normalizeText } from '@/lib/normalizeText'
@@ -130,9 +130,11 @@ export interface EventVenue extends EventLocationInfo {
   placeId: string | null
 }
 
-export function getEventVenue(event: Event): EventVenue {
+export function getEventVenue(event: Event, availablePlaces: readonly Place[] = places): EventVenue {
   if (event.localId !== null) {
-    const place = places.find((item) => item.id === event.localId)
+    const place =
+      availablePlaces.find((item) => item.id === event.localId) ??
+      places.find((item) => item.id === event.localId)
     if (place) {
       return {
         nome: place.nome,
@@ -153,8 +155,11 @@ export function getEventVenue(event: Event): EventVenue {
   }
 }
 
-export function getEventLocationInfo(event: Event): EventLocationInfo {
-  const { nome, bairro } = getEventVenue(event)
+export function getEventLocationInfo(
+  event: Event,
+  availablePlaces: readonly Place[] = places,
+): EventLocationInfo {
+  const { nome, bairro } = getEventVenue(event, availablePlaces)
   return { nome, bairro }
 }
 
@@ -219,8 +224,17 @@ export interface EventFilters extends EventCategoryFilters {
 }
 
 /** Eventos futuros aprovados que atendem a todos os filtros informados. */
-export function filterEvents(filters: EventFilters = {}, now = new Date()): readonly Event[] {
-  let results = listEvents(now)
+export function filterEvents(
+  filters: EventFilters = {},
+  now = new Date(),
+  sourceEvents?: readonly Event[],
+  availablePlaces: readonly Place[] = places,
+): readonly Event[] {
+  let results = sourceEvents
+    ? sourceEvents
+        .filter((event) => event.status === 'aprovado' && new Date(event.fim) >= now)
+        .sort((a, b) => (a.inicio < b.inicio ? -1 : a.inicio > b.inicio ? 1 : 0))
+    : listEvents(now)
 
   if (filters.categorias && filters.categorias.length > 0) {
     const categorias = filters.categorias
@@ -229,14 +243,14 @@ export function filterEvents(filters: EventFilters = {}, now = new Date()): read
 
   if (filters.bairro) {
     results = results.filter(
-      (event) => getEventLocationInfo(event).bairro === filters.bairro,
+      (event) => getEventLocationInfo(event, availablePlaces).bairro === filters.bairro,
     )
   }
 
   const local = normalizeText(filters.local ?? '')
   if (local) {
     results = results.filter((event) => {
-      const { nome, bairro } = getEventLocationInfo(event)
+      const { nome, bairro } = getEventLocationInfo(event, availablePlaces)
       return [nome, bairro ?? ''].some((text) => normalizeText(text).includes(local))
     })
   }

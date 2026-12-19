@@ -3,8 +3,9 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { routes } from '@/app/routes'
-import { getExpectedAdminKey, unlockAdmin } from '@/features/admin/adminAuth'
-import { resetAdminStore } from '@/features/admin/adminStore'
+import { setAdminSessionKey } from '@/features/admin/adminAuth'
+import * as adminCatalogService from '@/services/adminCatalogService'
+import type { PlaceDto } from '@/types/api'
 
 vi.mock('@/features/admin/components/AdminCoordinatePicker', () => ({
   AdminCoordinatePicker: ({
@@ -25,6 +26,41 @@ vi.mock('@/features/admin/components/AdminCoordinatePicker', () => ({
   ),
 }))
 
+function buildPlace(index: number): PlaceDto {
+  return {
+    id: `11111111-1111-1111-1111-1111111110${String(index).padStart(2, '0')}`,
+    slug: `local-${index}`,
+    name: `Local ${index}`,
+    categoryId: 'cafeterias',
+    kind: 'comercial',
+    description: `Descrição do local ${index}`,
+    address: {
+      street: 'Av. Sete de Setembro',
+      number: `${index}`,
+      neighborhood: 'Centro',
+      city: 'Porto Velho',
+      state: 'RO',
+      zipCode: '76801-000',
+    },
+    coordinates: { lat: -8.76, lng: -63.9 },
+    priceRange: { isFree: true, minAmount: 0, maxAmount: 0, currency: 'BRL' },
+    isOpen24Hours: false,
+    isOpenNow: true,
+    openingHours: [],
+    notes: null,
+    tags: [],
+    contact: { instagram: null, whatsApp: null, phone: null, email: null, website: null },
+    images: { main: 'https://example.com/place.jpg', gallery: [] },
+    rating: { average: 4.5, total: 10 },
+    partnerReviews: [],
+    recommendedBy: 'Equipe Yup Achei',
+    isSponsored: false,
+    status: 'aprovado',
+    verification: { address: true, schedule: true, coordinates: true, sources: [], notes: null },
+    updatedAt: '2026-12-19T12:00:00-04:00',
+  }
+}
+
 function renderAdminPath(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
@@ -32,14 +68,21 @@ function renderAdminPath(path: string) {
 
 describe('AdminPlacesPage e AdminPlaceFormPage', () => {
   beforeEach(() => {
-    resetAdminStore()
-    unlockAdmin(getExpectedAdminKey())
+    vi.restoreAllMocks()
+    setAdminSessionKey('yup-admin-dev')
   })
 
   it('lista locais com paginação e pede confirmação antes de mover para revisão', async () => {
+    const initial = Array.from({ length: 10 }, (_, idx) => buildPlace(idx + 1))
+    vi.spyOn(adminCatalogService, 'fetchAdminPlaces').mockResolvedValue(initial)
+    vi.spyOn(adminCatalogService, 'updateAdminPlaceStatus').mockResolvedValue({
+      ...initial[0],
+      status: 'em_revisao',
+    })
+
     renderAdminPath('/admin/locais')
 
-    expect(await screen.findByRole('heading', { name: 'Locais' })).toBeInTheDocument()
+    expect(await screen.findByText('Local 1')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Paginação' })).toBeInTheDocument()
 
     const reviewButtons = screen.getAllByRole('button', { name: 'Mover p/ revisão' })
@@ -50,10 +93,22 @@ describe('AdminPlacesPage e AdminPlaceFormPage', () => {
     const confirmButton = dialog.querySelector('button:last-child') as HTMLButtonElement
     fireEvent.click(confirmButton)
 
-    expect(screen.getAllByText('Em revisão').length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Em revisão')).length).toBeGreaterThan(0)
   })
 
-  it('cria novo local e aplica exclusividade entre pet-friendly e sem-pets', async () => {
+  it('cria novo local via API e aplica exclusividade entre pet-friendly e sem-pets', async () => {
+    const createdPlace: PlaceDto = {
+      ...buildPlace(99),
+      name: 'Café Teste Admin',
+      slug: 'cafe-teste-admin',
+      tags: ['sem-pets'],
+      status: 'em_revisao',
+    }
+    const createSpy = vi
+      .spyOn(adminCatalogService, 'createAdminPlace')
+      .mockResolvedValue(createdPlace)
+    vi.spyOn(adminCatalogService, 'fetchAdminPlaces').mockResolvedValue([createdPlace])
+
     renderAdminPath('/admin/locais/novo')
 
     expect(await screen.findByRole('heading', { name: 'Cadastrar novo local' })).toBeInTheDocument()
@@ -79,7 +134,13 @@ describe('AdminPlacesPage e AdminPlaceFormPage', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Salvar local' })[0])
 
-    expect(await screen.findByRole('heading', { name: 'Locais' })).toBeInTheDocument()
-    expect(screen.getByText('Café Teste Admin')).toBeInTheDocument()
+    expect(await screen.findByText('Café Teste Admin')).toBeInTheDocument()
+    expect(createSpy).toHaveBeenCalledWith(
+      'yup-admin-dev',
+      expect.objectContaining({
+        name: 'Café Teste Admin',
+        tags: ['sem-pets'],
+      }),
+    )
   })
 })

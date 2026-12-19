@@ -27,8 +27,14 @@ public sealed class CatalogServiceTests
         public Task<IReadOnlyList<Place>> SearchAsync(PlaceSearchCriteria criteria, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Place>>(_places.Where(p => p.IsApproved).ToList());
 
+        public Task<IReadOnlyList<Place>> SearchAdminAsync(AdminPlaceSearchCriteria criteria, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<Place>>(_places.Where(p => p.IsActive).ToList());
+
         public Task<IReadOnlyList<Place>> GetCuratedFallbackAsync(int maxResults = 5, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Place>>(_places.Where(p => p.IsApproved).Take(maxResults).ToList());
+
+        public Task<bool> ExistsBySlugAsync(string slug, Guid? excludeId = null, CancellationToken cancellationToken = default) =>
+            Task.FromResult(_places.Any(p => string.Equals(p.Slug, slug, StringComparison.OrdinalIgnoreCase) && (!excludeId.HasValue || p.Id != excludeId.Value)));
 
         public Task AddAsync(Place place, CancellationToken cancellationToken = default)
         {
@@ -51,17 +57,28 @@ public sealed class CatalogServiceTests
         public Task<Event?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_events.FirstOrDefault(e => e.Id == id));
 
+        public Task<Event?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default) =>
+            Task.FromResult(_events.FirstOrDefault(e => string.Equals(e.Slug, slug, StringComparison.OrdinalIgnoreCase)));
+
         public Task<IReadOnlyList<Event>> SearchActiveAsync(EventSearchCriteria criteria, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<Event>>(_events.Where(e => e.IsActive).ToList());
+
+        public Task<IReadOnlyList<Event>> SearchAdminAsync(AdminEventSearchCriteria criteria, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Event>>(_events.Where(e => e.IsActive).ToList());
 
         public Task<IReadOnlyList<Event>> GetByPlaceIdAsync(Guid placeId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Event>>(_events.Where(e => e.PlaceId == placeId).ToList());
+
+        public Task<bool> ExistsBySlugAsync(string slug, Guid? excludeId = null, CancellationToken cancellationToken = default) =>
+            Task.FromResult(_events.Any(e => string.Equals(e.Slug, slug, StringComparison.OrdinalIgnoreCase) && (!excludeId.HasValue || e.Id != excludeId.Value)));
 
         public Task AddAsync(Event @event, CancellationToken cancellationToken = default)
         {
             _events.Add(@event);
             return Task.CompletedTask;
         }
+
+        public Task UpdateAsync(Event @event, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private static Place CreateApprovedPlace(string name, string slug)

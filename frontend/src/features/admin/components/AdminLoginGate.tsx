@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 import { BrandLogo } from '@/components/ui/BrandLogo'
 import { buttonClassName, panelClassName } from '@/components/ui/styles'
-import { unlockAdmin } from '@/features/admin/adminAuth'
+import { verifyAndUnlockAdmin } from '@/features/admin/adminAuth'
 
 interface AdminLoginGateProps {
   onUnlock: () => void
@@ -13,16 +13,23 @@ interface AdminLoginGateProps {
 export function AdminLoginGate({ onUnlock }: AdminLoginGateProps) {
   const [keyInput, setKeyInput] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (unlockAdmin(keyInput)) {
-      setError(null)
+    setSubmitting(true)
+    setError(null)
+
+    const result = await verifyAndUnlockAdmin(keyInput)
+    setSubmitting(false)
+
+    if (result.ok) {
       setKeyInput('')
       onUnlock()
       return
     }
-    setError('Chave de acesso incorreta. Tente novamente.')
+
+    setError(result.error ?? 'Chave de acesso incorreta. Tente novamente.')
   }
 
   return (
@@ -36,7 +43,7 @@ export function AdminLoginGate({ onUnlock }: AdminLoginGateProps) {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-sm font-semibold text-gray-700">
             <span className="flex items-center gap-1.5">
               <Lock className="size-3.5 text-brand" aria-hidden="true" />
@@ -48,7 +55,8 @@ export function AdminLoginGate({ onUnlock }: AdminLoginGateProps) {
               onChange={(e) => setKeyInput(e.target.value)}
               placeholder="Digite a chave da equipe"
               autoComplete="current-password"
-              className="h-11 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-normal text-gray-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              disabled={submitting}
+              className="h-11 rounded-xl border border-gray-200 bg-white px-3.5 text-sm font-normal text-gray-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:opacity-60"
             />
           </label>
 
@@ -58,8 +66,12 @@ export function AdminLoginGate({ onUnlock }: AdminLoginGateProps) {
             </p>
           )}
 
-          <button type="submit" className={buttonClassName({ variant: 'primary', size: 'lg' })}>
-            Entrar no painel
+          <button
+            type="submit"
+            disabled={submitting}
+            className={`${buttonClassName({ variant: 'primary', size: 'lg' })} disabled:opacity-60`}
+          >
+            {submitting ? 'Validando...' : 'Entrar no painel'}
           </button>
 
           <Link

@@ -111,6 +111,71 @@ public sealed class EfPlaceRepository : IPlaceRepository
             .ToList();
     }
 
+    public async Task<IReadOnlyList<Place>> SearchAdminAsync(
+        AdminPlaceSearchCriteria criteria,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        var query = PlacesWithReviews
+            .AsNoTracking()
+            .Where(p => p.IsActive);
+
+        if (criteria.Category.HasValue)
+        {
+            var category = criteria.Category.Value;
+            query = query.Where(p => p.Category == category);
+        }
+
+        if (!string.IsNullOrWhiteSpace(criteria.Neighborhood))
+        {
+            var neighborhood = criteria.Neighborhood.Trim();
+            query = query.Where(p =>
+                p.Address.Neighborhood != null &&
+                EF.Functions.ILike(p.Address.Neighborhood, EscapeLike(neighborhood)));
+        }
+
+        if (criteria.Status.HasValue)
+        {
+            var status = criteria.Status.Value;
+            query = query.Where(p => p.Status == status);
+        }
+
+        if (!string.IsNullOrWhiteSpace(criteria.SearchTerm))
+        {
+            var pattern = $"%{EscapeLike(criteria.SearchTerm.Trim())}%";
+            query = query.Where(p =>
+                EF.Functions.ILike(p.Name, pattern) ||
+                EF.Functions.ILike(p.Slug, pattern));
+        }
+
+        return await query
+            .OrderByDescending(p => p.UpdatedAt)
+            .ThenBy(p => p.Name)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<bool> ExistsBySlugAsync(
+        string slug,
+        Guid? excludeId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return Task.FromResult(false);
+        }
+
+        var normalized = slug.Trim().ToLowerInvariant();
+        var query = _context.Places.AsNoTracking().Where(p => p.Slug == normalized);
+        if (excludeId.HasValue)
+        {
+            var excluded = excludeId.Value;
+            query = query.Where(p => p.Id != excluded);
+        }
+
+        return query.AnyAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Place>> GetCuratedFallbackAsync(
         int maxResults = 5,
         CancellationToken cancellationToken = default)
