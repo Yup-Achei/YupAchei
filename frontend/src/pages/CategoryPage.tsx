@@ -21,16 +21,13 @@ import { cardGridClassName, pageClassName } from '@/components/ui/styles'
 import { DateFilter } from '@/features/events/components/DateFilter'
 import { EventCard } from '@/features/events/components/EventCard'
 import {
-  listEventNeighborhoods,
-  listEventsByCategory,
+  filterEvents,
+  getEventLocationInfo,
   type Event,
 } from '@/features/events/events'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
-import {
-  listNeighborhoods,
-  listPlacesByCategory,
-  type Place,
-} from '@/features/places/places'
+import type { Place } from '@/features/places/places'
+import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
 import { chipClassName } from '@/lib/chipClassName'
@@ -207,10 +204,11 @@ function PlacesSection({ places, showHeading }: PlacesSectionProps) {
 
 interface EventsSectionProps {
   events: readonly Event[]
+  places: readonly Place[]
   showHeading: boolean
 }
 
-function EventsSection({ events, showHeading }: EventsSectionProps) {
+function EventsSection({ events, places, showHeading }: EventsSectionProps) {
   return (
     <section className="flex flex-col gap-3.5">
       {showHeading && (
@@ -225,7 +223,7 @@ function EventsSection({ events, showHeading }: EventsSectionProps) {
         <ul className={cardGridClassName}>
           {events.map((event) => (
             <li key={event.id}>
-              <EventCard event={event} />
+              <EventCard event={event} places={places} />
             </li>
           ))}
         </ul>
@@ -243,6 +241,8 @@ export function CategoryPage() {
   const activeTipo: ContentFilter =
     rawTipo === 'locais' || rawTipo === 'eventos' ? rawTipo : 'todos'
   const category = findCategory(slug)
+  const catalogPlaces = usePlaces()
+  const catalogEvents = useEvents()
 
   useDocumentTitle(category?.nome ?? 'Categoria não encontrada')
 
@@ -292,9 +292,14 @@ export function CategoryPage() {
 
   const showPlacesSection = category.tipos.includes('local')
   const allCategoryPlaces = showPlacesSection
-    ? listPlacesByCategory(category.id)
+    ? catalogPlaces.filter((place) => place.categoriaId === category.id)
     : []
-  const allCategoryEvents = listEventsByCategory(category.id)
+  const allCategoryEvents = filterEvents(
+    { categorias: [category.id] },
+    undefined,
+    catalogEvents,
+    catalogPlaces,
+  )
   const showEventsSection =
     category.tipos.includes('evento') || allCategoryEvents.length > 0
 
@@ -302,19 +307,33 @@ export function CategoryPage() {
     allCategoryPlaces[0]?.imagens.principal ?? allCategoryEvents[0]?.imagem
 
   const places = showPlacesSection
-    ? listPlacesByCategory(category.id, bairro || undefined)
+    ? allCategoryPlaces.filter((place) => !bairro || place.endereco.bairro === bairro)
     : []
   const categoryEvents = showEventsSection
-    ? listEventsByCategory(category.id, {
-        bairro: bairro || undefined,
-        date: data || undefined,
-      })
+    ? filterEvents(
+        {
+          categorias: [category.id],
+          bairro: bairro || undefined,
+          date: data || undefined,
+        },
+        undefined,
+        catalogEvents,
+        catalogPlaces,
+      )
     : []
 
   const neighborhoods = [
     ...new Set([
-      ...(showPlacesSection ? listNeighborhoods(category.id) : []),
-      ...(showEventsSection ? listEventNeighborhoods(category.id) : []),
+      ...(showPlacesSection
+        ? allCategoryPlaces
+            .map((place) => place.endereco.bairro)
+            .filter((name): name is string => name !== null)
+        : []),
+      ...(showEventsSection
+        ? allCategoryEvents
+            .map((event) => getEventLocationInfo(event, catalogPlaces).bairro)
+            .filter((name): name is string => name !== null)
+        : []),
     ]),
   ].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 
@@ -496,6 +515,7 @@ export function CategoryPage() {
           {renderEvents && (
             <EventsSection
               events={categoryEvents}
+              places={catalogPlaces}
               showHeading={showSectionHeadings}
             />
           )}

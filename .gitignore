@@ -24,6 +24,7 @@ TestResults/
 appsettings.*.json
 !appsettings.json
 !appsettings.Development.json
+backend/src/YupAchei.API/wwwroot/uploads/
 
 # Node / Vite / Frontend
 node_modules/

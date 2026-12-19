@@ -9,14 +9,14 @@ Este documento complementa o [AGENTS.md](../AGENTS.md) da raiz com diretrizes es
 A estrutura modular em `frontend/src/` organiza a aplicação de forma desacoplada:
 
 - `src/app/`: Configurações globais da aplicação (`router.tsx` e `routes.tsx`).
-- `src/pages/`: Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `FavoritesPage`, `SearchPage`).
-- `src/features/`: Módulos de domínio funcional (`categories`, `cities`, `events`, `favorites`, `neighborhoods`, `places`, `tags`), com seus próprios componentes (`PlaceCard.tsx`, `EventCard.tsx`), ícones (`categoryIcons.ts`) e regras (`openingStatus.ts`).
+- `src/pages/`: Uma tela por rota (`HomePage`, `CategoryPage`, `EventsPage`, `PlaceDetailPage`, `EventDetailPage`, `FavoritesPage`, `SearchPage`) e subpasta `src/pages/admin/` para o painel administrativo (`/admin/*`, carregado sob demanda com `lazy`).
+- `src/features/`: Módulos de domínio funcional (`admin`, `categories`, `cities`, `events`, `favorites`, `neighborhoods`, `places`, `tags`), com seus próprios componentes (`PlaceCard.tsx`, `EventCard.tsx`), ícones (`categoryIcons.ts`) e regras (`openingStatus.ts`).
 - `src/components/layout/`: Casca compartilhada (`AppLayout.tsx` e dropdown customizado `CitySelect.tsx`).
 - `src/components/ui/`: Peças visuais padronizadas (KAN-64). `styles.ts` (`buttonClassName` com variantes `primary`/`soft`/`outline` e tamanhos `sm`/`md`/`lg`; `sectionTitleClassName`; `cardClassName`, `listCardClassName`, `panelClassName`), `EmptyState`, `LoadMoreIndicator`, `SectionHeader`, `PageHero` e `FadeInImage` (foto que surge ao carregar). Animações (KAN-65) são utilitários do `index.css` (`animate-fade-up`, `animate-fade-in`, `animate-slide-down`, `animate-pop` com `hooks/usePopAnimation`) e ficam desligadas com `prefers-reduced-motion`. Use-as em vez de reescrever classes de botão, título de seção, estado vazio ou indicador de carregamento.
 - `src/components/filters/`: `FilterPanel` (com `FilterGroup` e `FilterCheckbox`), o painel de filtros compartilhado por `/eventos` e `/busca`: coluna fixa no desktop e recolhível no celular.
-- `src/hooks/`: Hooks utilitários compartilhados (`useDocumentTitle.ts`, `useInfiniteList.ts` e `useMediaQuery.ts`).
-- `src/mocks/`: JSONs de categorias, locais, eventos, tags e bairros sincronizados com o Confluence. Todo bairro usado em `locais.json` e `eventos.json` deve estar escrito como no `bairros.json` (o teste de `features/neighborhoods` falha se não estiver); grafias alternativas vindas de fontes externas entram em `variantes`.
-- `src/services/` e `src/types/`: Reservadas para os clientes HTTP e contratos do backend `.NET 10` (KAN-33); hoje vazias.
+- `src/hooks/`: Hooks utilitários compartilhados (`useCatalog.ts`, `useDocumentTitle.ts`, `useInfiniteList.ts` e `useMediaQuery.ts`).
+- `src/mocks/`: JSONs de categorias, locais, eventos, tags e bairros sincronizados com o Confluence (usados como fallback offline e em testes). Todo bairro usado em `locais.json` e `eventos.json` deve estar escrito como no `bairros.json` (o teste de `features/neighborhoods` falha se não estiver); grafias alternativas vindas de fontes externas entram em `variantes`.
+- `src/services/` e `src/types/`: Clientes HTTP (`apiClient.ts`, `placesService.ts`, `eventsService.ts`, `categoriesService.ts`, `adminCatalogService.ts`), mappers (`services/mappers/`) e contratos da API `.NET 10` (`types/api.ts`).
 
 O estilo usa **Tailwind CSS 4** com tokens de marca e regras tipográficas em `src/index.css`. O alias `@/` aponta para `src/`.
 

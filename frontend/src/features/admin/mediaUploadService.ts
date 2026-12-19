@@ -1,3 +1,6 @@
+import { getAdminKey } from '@/features/admin/adminAuth'
+import { uploadAdminMedia } from '@/services/adminCatalogService'
+
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 
@@ -18,27 +21,19 @@ export function validateImageFile(file: File): void {
   }
 }
 
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result)
-      } else {
-        reject(new MediaUploadError('Não foi possível ler a imagem selecionada.'))
-      }
-    }
-    reader.onerror = () => reject(new MediaUploadError('Falha ao ler o arquivo de imagem.'))
-    reader.readAsDataURL(file)
-  })
-}
-
 /**
- * Serviço abstrato de upload de imagens do módulo administrativo (KAN-75).
- * No modo frontend-first, gera uma Data URL local para preview e persistência
- * provisória. Na integração (KAN-79), basta substituir pelo upload para API/Storage.
+ * Envia a imagem validada para `POST /api/admin/media` e retorna a URL persistida.
  */
 export async function uploadAdminImage(file: File): Promise<string> {
   validateImageFile(file)
-  return readFileAsDataUrl(file)
+  const adminKey = getAdminKey()
+  if (!adminKey) {
+    throw new MediaUploadError('Sessão administrativa expirada. Entre novamente no painel.')
+  }
+  try {
+    return await uploadAdminMedia(adminKey, file)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Falha ao enviar imagem para a API.'
+    throw new MediaUploadError(message)
+  }
 }

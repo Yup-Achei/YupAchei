@@ -9,9 +9,9 @@ import { PhotoViewer } from '@/features/places/components/PhotoViewer'
 import { PlaceDetailDesktop } from '@/features/places/components/PlaceDetailDesktop'
 import { PlaceDetailMobile } from '@/features/places/components/PlaceDetailMobile'
 import type { PlaceDetailViewProps } from '@/features/places/components/placeDetailView'
-import { findPlace } from '@/features/places/places'
 import { findTag, type Tag } from '@/features/tags/tags'
 import { useFavorites } from '@/features/favorites/useFavorites'
+import { usePlace } from '@/hooks/useCatalog'
 import { useDetailActions } from '@/hooks/useDetailActions'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -22,13 +22,21 @@ const DESKTOP_QUERY = '(min-width: 1024px)'
 
 export function PlaceDetailPage() {
   const { id = '' } = useParams()
-  const place = findPlace(id)
+  const { place, loading } = usePlace(id)
   const favorites = useFavorites()
   const { goBack, share, shareStatus } = useDetailActions(place?.nome ?? '')
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
 
   useDocumentTitle(place?.nome ?? 'Local não encontrado')
+
+  if (loading) {
+    return (
+      <div className="py-16 text-center text-sm font-semibold text-gray-500">
+        Carregando local...
+      </div>
+    )
+  }
 
   if (!place) {
     return (

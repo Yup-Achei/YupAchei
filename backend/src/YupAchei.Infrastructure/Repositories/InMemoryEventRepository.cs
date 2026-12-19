@@ -22,6 +22,71 @@ public sealed class InMemoryEventRepository : IEventRepository
         return Task.FromResult(@event);
     }
 
+    public Task<Event?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return Task.FromResult<Event?>(null);
+        }
+
+        var @event = _events.Values.FirstOrDefault(e =>
+            string.Equals(e.Slug, slug.Trim(), StringComparison.OrdinalIgnoreCase));
+
+        return Task.FromResult(@event);
+    }
+
+    public Task<IReadOnlyList<Event>> SearchAdminAsync(
+        AdminEventSearchCriteria criteria,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        var query = _events.Values.Where(e => e.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(criteria.SearchTerm))
+        {
+            var term = criteria.SearchTerm.Trim();
+            query = query.Where(e =>
+                e.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                e.Slug.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (criteria.Category.HasValue)
+        {
+            query = query.Where(e => e.Category == criteria.Category.Value);
+        }
+
+        if (criteria.Status.HasValue)
+        {
+            query = query.Where(e => e.Status == criteria.Status.Value);
+        }
+
+        var result = query
+            .OrderByDescending(e => e.StartDate)
+            .ThenBy(e => e.Title)
+            .ToList();
+
+        return Task.FromResult<IReadOnlyList<Event>>(result);
+    }
+
+    public Task<bool> ExistsBySlugAsync(
+        string slug,
+        Guid? excludeId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return Task.FromResult(false);
+        }
+
+        var normalized = slug.Trim();
+        var exists = _events.Values.Any(e =>
+            string.Equals(e.Slug, normalized, StringComparison.OrdinalIgnoreCase) &&
+            (!excludeId.HasValue || e.Id != excludeId.Value));
+
+        return Task.FromResult(exists);
+    }
+
     public Task<IReadOnlyList<Event>> SearchActiveAsync(
         EventSearchCriteria criteria,
         CancellationToken cancellationToken = default)
@@ -76,6 +141,13 @@ public sealed class InMemoryEventRepository : IEventRepository
     }
 
     public Task AddAsync(Event @event, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+        _events[@event.Id] = @event;
+        return Task.CompletedTask;
+    }
+
+    public Task UpdateAsync(Event @event, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(@event);
         _events[@event.Id] = @event;

@@ -211,6 +211,88 @@ public sealed class Event : AggregateRoot
             id);
     }
 
+    public void Update(
+        string title,
+        string slug,
+        PlaceCategory category,
+        string description,
+        DateTimeOffset startDate,
+        DateTimeOffset endDate,
+        Guid? placeId,
+        FreeLocation? freeLocation,
+        PriceRange priceRange,
+        string? ticketUrl,
+        EventOrganizer? organizer,
+        IEnumerable<string>? vibeTags,
+        IEnumerable<MediaAsset>? photos,
+        bool isFeatured,
+        bool isSponsored)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new DomainException("O título do evento é obrigatório.");
+        }
+
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            throw new DomainException("O slug do evento é obrigatório.");
+        }
+
+        if (!ValidEventCategories.Contains(category))
+        {
+            throw new DomainException($"A categoria '{category}' não é válida para um Evento.");
+        }
+
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            throw new DomainException("A descrição do evento é obrigatória.");
+        }
+
+        if (endDate <= startDate)
+        {
+            throw new DomainException("A data de término do evento deve ser posterior à data de início.");
+        }
+
+        var hasRegisteredPlace = placeId.HasValue && placeId.Value != Guid.Empty;
+        var hasFreeLocation = freeLocation is not null;
+
+        if (hasRegisteredPlace == hasFreeLocation)
+        {
+            throw new DomainException("O evento deve possuir exclusivamente um PlaceId cadastrado OU um FreeLocation.");
+        }
+
+        ArgumentNullException.ThrowIfNull(priceRange);
+
+        Title = title.Trim();
+        Slug = slug.Trim().ToLowerInvariant();
+        Category = category;
+        Description = description.Trim();
+        StartDate = startDate;
+        EndDate = endDate;
+        PlaceId = hasRegisteredPlace ? placeId : null;
+        FreeLocation = freeLocation;
+        PriceRange = priceRange;
+        TicketUrl = string.IsNullOrWhiteSpace(ticketUrl) ? null : ticketUrl.Trim();
+        Organizer = organizer;
+        IsFeatured = isFeatured;
+        IsSponsored = isSponsored;
+
+        _vibeTags.Clear();
+        if (vibeTags is not null)
+        {
+            foreach (var tag in vibeTags.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                _vibeTags.Add(tag);
+            }
+        }
+
+        _photos.Clear();
+        if (photos is not null)
+        {
+            _photos.AddRange(photos);
+        }
+    }
+
     public void Approve()
     {
         if (Status == PublicationStatus.Rejected)

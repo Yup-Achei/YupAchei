@@ -152,3 +152,47 @@ export interface ProblemDetails {
   instance?: string
   errors?: Record<string, string[]>
 }
+
+export interface UpsertPlaceRequestDto {
+  name: string
+  slug: string | null
+  categoryId: string
+  kind: 'publico' | 'comercial'
+  description: string
+  address: AddressDto
+  coordinates: CoordinatesDto
+  priceRange: PriceRangeDto
+  isOpen24Hours: boolean
+  openingHours: OpeningHoursDto[]
+  notes: string | null
+  tags: string[]
+  contact: ContactDto
+  images: PlaceImagesDto
+  recommendedBy: string | null
+  isSponsored: boolean
+  status: 'aprovado' | 'em_revisao' | null
+  verification: VerificationDto | null
+}
+
+export interface UpsertEventRequestDto {
+  title: string
+  slug: string | null
+  categoryId: string
+  description: string
+  startDate: string
+  endDate: string
+  placeId: string | null
+  freeLocation: FreeLocationDto | null
+  priceRange: PriceRangeDto
+  ticketUrl: string | null
+  image: string | null
+  organizer: OrganizerDto | null
+  tags: string[]
+  isFeatured: boolean
+  isSponsored: boolean
+  status: string | null
+}
+
+export interface MediaUploadResponseDto {
+  url: string
+}

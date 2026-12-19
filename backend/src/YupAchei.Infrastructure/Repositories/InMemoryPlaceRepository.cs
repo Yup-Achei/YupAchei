@@ -97,6 +97,66 @@ public sealed class InMemoryPlaceRepository : IPlaceRepository
         return Task.FromResult<IReadOnlyList<Place>>(result);
     }
 
+    public Task<IReadOnlyList<Place>> SearchAdminAsync(
+        AdminPlaceSearchCriteria criteria,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        var query = _places.Values.Where(p => p.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(criteria.SearchTerm))
+        {
+            var term = criteria.SearchTerm.Trim();
+            query = query.Where(p =>
+                p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                p.Slug.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (criteria.Category.HasValue)
+        {
+            query = query.Where(p => p.Category == criteria.Category.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(criteria.Neighborhood))
+        {
+            var neighborhood = criteria.Neighborhood.Trim();
+            query = query.Where(p =>
+                p.Address.Neighborhood is not null &&
+                string.Equals(p.Address.Neighborhood, neighborhood, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (criteria.Status.HasValue)
+        {
+            query = query.Where(p => p.Status == criteria.Status.Value);
+        }
+
+        var result = query
+            .OrderByDescending(p => p.UpdatedAt)
+            .ThenBy(p => p.Name)
+            .ToList();
+
+        return Task.FromResult<IReadOnlyList<Place>>(result);
+    }
+
+    public Task<bool> ExistsBySlugAsync(
+        string slug,
+        Guid? excludeId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return Task.FromResult(false);
+        }
+
+        var normalized = slug.Trim();
+        var exists = _places.Values.Any(p =>
+            string.Equals(p.Slug, normalized, StringComparison.OrdinalIgnoreCase) &&
+            (!excludeId.HasValue || p.Id != excludeId.Value));
+
+        return Task.FromResult(exists);
+    }
+
     public Task<IReadOnlyList<Place>> GetCuratedFallbackAsync(
         int maxResults = 5,
         CancellationToken cancellationToken = default)

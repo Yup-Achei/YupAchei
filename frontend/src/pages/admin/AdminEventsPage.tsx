@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Calendar, Plus, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 
 import { listAdminEvents, toggleAdminEventStatus } from '@/features/admin/adminStore'
-import { showAdminToast } from '@/features/admin/adminToast'
-import { AdminConfirmDialog } from '@/features/admin/components/AdminConfirmDialog'
 import {
   adminButtonClassName,
   adminFieldClassName,
   type AdminStatusFilter,
 } from '@/features/admin/adminStyles'
+import { showAdminToast } from '@/features/admin/adminToast'
+import { AdminConfirmDialog } from '@/features/admin/components/AdminConfirmDialog'
 import {
   AdminListEmpty,
   AdminListFrame,
@@ -35,7 +35,9 @@ export function AdminEventsPage() {
   const [searchParams] = useSearchParams()
   const initialStatus = searchParams.get('status')
 
-  const [events, setEvents] = useState<EventDto[]>(() => listAdminEvents())
+  const [events, setEvents] = useState<EventDto[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState<AdminStatusFilter>(() =>
@@ -44,6 +46,32 @@ export function AdminEventsPage() {
   const [page, setPage] = useState(1)
   const [nowMs] = useState(() => Date.now())
   const [pendingUnpublish, setPendingUnpublish] = useState<EventDto | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        setLoading(true)
+        setError(null)
+        const data = await listAdminEvents(controller.signal)
+        if (!active) return
+        setEvents(data)
+      } catch (err) {
+        if (!active || controller.signal.aborted) return
+        setError(err instanceof Error ? err.message : 'Falha ao carregar eventos.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void load()
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [])
 
   const counts = useMemo(
     () => ({
@@ -81,15 +109,18 @@ export function AdminEventsPage() {
     [filteredEvents, safePage],
   )
 
-  function executeStatusToggle(id: string) {
-    const updated = toggleAdminEventStatus(id)
-    if (updated) {
-      setEvents(listAdminEvents())
+  async function executeStatusToggle(event: EventDto) {
+    try {
+      setError(null)
+      const updated = await toggleAdminEventStatus(event)
+      setEvents((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
       showAdminToast(
         updated.status === 'aprovado'
           ? `"${updated.title}" publicado na agenda!`
           : `"${updated.title}" movido para revisão.`,
       )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao atualizar status do evento.')
     }
   }
 
@@ -98,7 +129,7 @@ export function AdminEventsPage() {
       setPendingUnpublish(event)
       return
     }
-    executeStatusToggle(event.id)
+    void executeStatusToggle(event)
   }
 
   function clearFilters() {
@@ -112,7 +143,11 @@ export function AdminEventsPage() {
     <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Eventos"
-        subtitle={`${filteredEvents.length} ${filteredEvents.length === 1 ? 'evento encontrado' : 'eventos encontrados'}`}
+        subtitle={
+          loading
+            ? 'Carregando eventos...'
+            : `${filteredEvents.length} ${filteredEvents.length === 1 ? 'evento encontrado' : 'eventos encontrados'}`
+        }
         actions={
           <Link
             to="/admin/eventos/novo"
@@ -123,6 +158,12 @@ export function AdminEventsPage() {
           </Link>
         }
       />
+
+      {error && (
+        <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          {error}
+        </p>
+      )}
 
       <AdminListFrame
         toolbar={
@@ -175,7 +216,9 @@ export function AdminEventsPage() {
           </>
         }
       >
-        {paginatedEvents.length === 0 ? (
+        {loading ? (
+          <div className="px-6 py-14 text-center text-sm text-gray-500">Carregando eventos...</div>
+        ) : paginatedEvents.length === 0 ? (
           <AdminListEmpty onClear={clearFilters} />
         ) : (
           <>
@@ -239,8 +282,9 @@ export function AdminEventsPage() {
         onCancel={() => setPendingUnpublish(null)}
         onConfirm={() => {
           if (pendingUnpublish) {
-            executeStatusToggle(pendingUnpublish.id)
+            const target = pendingUnpublish
             setPendingUnpublish(null)
+            void executeStatusToggle(target)
           }
         }}
       />

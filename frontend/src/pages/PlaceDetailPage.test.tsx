@@ -205,16 +205,68 @@ describe('PlaceDetailPage', () => {
   it.each([
     ['inexistente', 'loc-999'],
     ['em revisão', 'loc-009'],
-  ])('mostra estado vazio para local %s', (_, id) => {
+  ])('mostra estado vazio para local %s', async (_, id) => {
     renderPlace(id)
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Local não encontrado' }),
+      await screen.findByRole('heading', { level: 1, name: 'Local não encontrado' }),
     ).toBeInTheDocument()
     expect(document.title).toBe('Local não encontrado | YupAchei')
     expect(
       screen.getByRole('link', { name: 'Voltar para o início' }),
     ).toHaveAttribute('href', '/')
+  })
+
+  it('exibe dados atualizados retornados pela API para o local', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          id: '11111111-1111-1111-1111-111111111001',
+          slug: 'complexo-efmm',
+          name: 'Complexo EFMM Atualizado via Admin',
+          categoryId: 'passeios',
+          kind: 'publico',
+          description: 'Nova descrição salva no backend.',
+          address: {
+            street: 'Av. Farquar',
+            number: '5',
+            neighborhood: 'Panair',
+            city: 'Porto Velho',
+            state: 'RO',
+            zipCode: '76801-429',
+          },
+          coordinates: { lat: -8.757, lng: -63.911 },
+          priceRange: { isFree: true, minAmount: 0, maxAmount: 0, currency: 'BRL' },
+          isOpen24Hours: false,
+          isOpenNow: true,
+          openingHours: [],
+          notes: null,
+          tags: ['vista-rio'],
+          contact: { instagram: null, whatsApp: null, phone: null, email: null, website: null },
+          images: { main: '/uploads/efmm.webp', gallery: [] },
+          rating: { average: 4.9, total: 10 },
+          partnerReviews: [],
+          recommendedBy: 'Equipe Yup Achei',
+          isSponsored: false,
+          status: 'aprovado',
+          verification: { address: true, schedule: true, coordinates: true, sources: [], notes: null },
+          updatedAt: '2026-12-19T12:00:00-04:00',
+        }),
+      }),
+    )
+
+    renderPlace('11111111-1111-1111-1111-111111111001')
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Complexo EFMM Atualizado via Admin',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Nova descrição salva no backend.')).toBeInTheDocument()
   })
 
   it('favorita pelo botão inferior e pelo coração da foto', () => {

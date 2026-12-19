@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using YupAchei.API.Controllers;
 using YupAchei.API.Extensions;
 using YupAchei.Domain.Exceptions;
 using YupAchei.Infrastructure.Extensions;
@@ -25,14 +27,20 @@ builder.Services.AddOutputCache(options =>
     options.AddBasePolicy(policy => policy.Expire(TimeSpan.FromSeconds(60)));
     options.AddPolicy("PublicCatalog", policy =>
         policy.Expire(TimeSpan.FromSeconds(120))
+              .Tag(AdminPlacesController.PublicCatalogCacheTag)
               .SetVaryByQuery("search", "category", "region", "neighborhood", "tags", "openNow", "minRating", "freeOnly", "type"));
 });
 
 // CORS do frontend: origens configuradas em Cors:AllowedOrigins (appsettings / variáveis de ambiente)
 builder.Services.AddFrontendCors();
 
+var uploadsDirectory = Path.Combine(
+    builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot"),
+    "uploads");
+Directory.CreateDirectory(uploadsDirectory);
+
 builder.Services.AddApplicationServices();
-builder.Services.AddInfrastructureServices();
+builder.Services.AddInfrastructureServices(uploadsDirectory);
 
 // Persistência do catálogo: PostgreSQL (Supabase) quando ConnectionStrings:DefaultConnection estiver
 // configurada; caso contrário mantém os repositórios em memória (testes / dev sem banco).
@@ -107,6 +115,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsDirectory),
+    RequestPath = "/uploads"
+});
 app.UseOutputCache();
 
 // Mapeamento automático dos API Controllers arquiteturais

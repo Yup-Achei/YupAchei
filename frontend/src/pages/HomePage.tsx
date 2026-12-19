@@ -12,9 +12,9 @@ import {
   getCategoryStyle,
 } from '@/features/categories/categoryIcons'
 import { EventCard } from '@/features/events/components/EventCard'
-import { listEvents } from '@/features/events/events'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
-import { listPlaces, type Place } from '@/features/places/places'
+import { type Place } from '@/features/places/places'
+import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
 import heroImage from '@/assets/hero-restaurante.jpg'
@@ -24,7 +24,6 @@ import {
   SeeMoreLink,
 } from '@/pages/home/HorizontalScrollSection'
 import { fetchCategories } from '@/services/categoriesService'
-import { fetchPlaces } from '@/services/placesService'
 
 /** Locais por página do feed (múltiplo de 6 para fechar as grades de 1, 2 e 3 colunas). */
 const PLACES_PAGE_SIZE = 6
@@ -90,7 +89,8 @@ export function HomePage() {
   useDocumentTitle()
 
   const [categories, setCategories] = useState(() => listCategories('local'))
-  const [places, setPlaces] = useState(() => listPlaces())
+  const places = usePlaces()
+  const events = useEvents()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -99,14 +99,6 @@ export function HomePage() {
       .then((data) => {
         if (!controller.signal.aborted && data.length > 0) {
           setCategories(data)
-        }
-      })
-      .catch(() => undefined)
-
-    fetchPlaces(undefined, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted && data.length > 0) {
-          setPlaces(data)
         }
       })
       .catch(() => undefined)
@@ -127,7 +119,7 @@ export function HomePage() {
   const nightlife = selectNightlife(places)
   const outdoor = selectOutdoor(places)
   // Já vêm sem os encerrados e do mais próximo ao mais distante.
-  const upcomingEvents = listEvents().slice(0, EVENTS_LIMIT)
+  const upcomingEvents = events.slice(0, EVENTS_LIMIT)
 
   return (
     <div className={pageClassName}>
@@ -222,7 +214,7 @@ export function HomePage() {
         <HorizontalScrollSection title="Próximos eventos" linkTo="/eventos" columns={4}>
           {upcomingEvents.map((event) => (
             <HorizontalScrollItem key={event.id}>
-              <EventCard event={event} />
+              <EventCard event={event} places={places} />
             </HorizontalScrollItem>
           ))}
         </HorizontalScrollSection>

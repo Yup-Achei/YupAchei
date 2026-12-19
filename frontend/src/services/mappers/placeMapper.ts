@@ -9,6 +9,7 @@ import type {
   Verification,
   Weekday,
 } from '@/features/places/places'
+import { resolveApiAssetUrl } from '@/services/apiClient'
 import type { PlaceDto } from '@/types/api'
 
 const VALID_WEEKDAYS = new Set<Weekday>(['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'])
@@ -54,8 +55,8 @@ export function mapPlaceDtoToPlace(dto: PlaceDto): Place {
   }
 
   const imagens: PlaceImages = {
-    principal: dto.images.main,
-    galeria: dto.images.gallery,
+    principal: resolveApiAssetUrl(dto.images.main),
+    galeria: dto.images.gallery.map(resolveApiAssetUrl),
   }
 
   const avaliacao: Rating = {

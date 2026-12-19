@@ -22,6 +22,20 @@ export function getApiBaseUrl(): string {
   return DEFAULT_BASE_URL
 }
 
+/** Resolve caminhos relativos de mídia (ex.: `/uploads/...`) contra a origem da API. */
+export function resolveApiAssetUrl(url: string): string {
+  const trimmed = url.trim()
+  if (!trimmed || !trimmed.startsWith('/')) {
+    return trimmed
+  }
+  try {
+    const origin = new URL(getApiBaseUrl()).origin
+    return `${origin}${trimmed}`
+  } catch {
+    return trimmed
+  }
+}
+
 interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>
 }
@@ -30,25 +44,48 @@ interface MutationOptions extends Omit<RequestOptions, 'body'> {
   body?: unknown
 }
 
-async function requestJson<T>(
-  method: 'GET' | 'POST' | 'PUT',
+async function parseError(response: Response): Promise<ApiClientError> {
+  let problem: ProblemDetails | undefined
+  let message = `API request failed with status ${response.status}`
+  try {
+    problem = (await response.json()) as ProblemDetails
+    if (problem.detail) {
+      message = problem.detail
+    } else if (problem.title) {
+      message = problem.title
+    }
+  } catch {
+    // Falha ao parsear JSON de erro: mantém mensagem padrão
+  }
+  return new ApiClientError(message, response.status, problem)
+}
+
+function buildUrl(
   endpoint: string,
-  options?: MutationOptions,
-): Promise<T> {
+  params?: Record<string, string | number | boolean | undefined | null>,
+): string {
   const baseUrl = getApiBaseUrl()
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`
   const url = new URL(`${baseUrl}${cleanEndpoint}`)
 
-  if (options?.params) {
-    for (const [key, value] of Object.entries(options.params)) {
+  if (params) {
+    for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null && value !== '') {
         url.searchParams.set(key, String(value))
       }
     }
   }
 
+  return url.toString()
+}
+
+async function requestJson<T>(
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH',
+  endpoint: string,
+  options?: MutationOptions,
+): Promise<T> {
   const hasBody = options?.body !== undefined
-  const response = await fetch(url.toString(), {
+  const response = await fetch(buildUrl(endpoint, options?.params), {
     method,
     headers: {
       Accept: 'application/json',
@@ -60,19 +97,7 @@ async function requestJson<T>(
   })
 
   if (!response.ok) {
-    let problem: ProblemDetails | undefined
-    let message = `API request failed with status ${response.status}`
-    try {
-      problem = (await response.json()) as ProblemDetails
-      if (problem.detail) {
-        message = problem.detail
-      } else if (problem.title) {
-        message = problem.title
-      }
-    } catch {
-      // Falha ao parsear JSON de erro: mantém mensagem padrão
-    }
-    throw new ApiClientError(message, response.status, problem)
+    throw await parseError(response)
   }
 
   if (response.status === 204) {
@@ -92,4 +117,30 @@ export async function apiPost<T>(endpoint: string, body: unknown, options?: Requ
 
 export async function apiPut<T>(endpoint: string, body: unknown, options?: RequestOptions): Promise<T> {
   return requestJson<T>('PUT', endpoint, { ...options, body })
+}
+
+export async function apiPatch<T>(endpoint: string, body: unknown, options?: RequestOptions): Promise<T> {
+  return requestJson<T>('PATCH', endpoint, { ...options, body })
+}
+
+export async function apiPostFormData<T>(
+  endpoint: string,
+  formData: FormData,
+  options?: Omit<RequestOptions, 'body'>,
+): Promise<T> {
+  const response = await fetch(buildUrl(endpoint, options?.params), {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      ...options?.headers,
+    },
+    body: formData,
+    signal: options?.signal,
+  })
+
+  if (!response.ok) {
+    throw await parseError(response)
+  }
+
+  return (await response.json()) as T
 }

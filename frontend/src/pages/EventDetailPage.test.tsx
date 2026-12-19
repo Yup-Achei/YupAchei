@@ -105,11 +105,11 @@ describe('EventDetailPage no celular', () => {
   it.each([
     ['inexistente', 'evt-999'],
     ['já encerrado', 'evt-001'],
-  ])('mostra o aviso de evento %s', (_caso, id) => {
+  ])('mostra o aviso de evento %s', async (_caso, id) => {
     renderEvent(id)
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Evento não encontrado' }),
+      await screen.findByRole('heading', { level: 1, name: 'Evento não encontrado' }),
     ).toBeInTheDocument()
     expect(document.title).toBe('Evento não encontrado | YupAchei')
     expect(screen.getByRole('link', { name: 'Ver próximos eventos' })).toHaveAttribute(

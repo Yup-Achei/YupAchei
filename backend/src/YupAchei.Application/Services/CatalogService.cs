@@ -127,21 +127,20 @@ public sealed class CatalogService : ICatalogService
             return null;
         }
 
+        Event? @event = null;
         if (Guid.TryParse(idOrSlug, out var id))
         {
-            var byId = await _eventRepository.GetByIdAsync(id, cancellationToken);
-            if (byId is not null)
-            {
-                return MapEventToDto(byId);
-            }
+            @event = await _eventRepository.GetByIdAsync(id, cancellationToken);
         }
 
-        var activeEvents = await _eventRepository.SearchActiveAsync(new EventSearchCriteria(), cancellationToken);
-        var bySlug = activeEvents.FirstOrDefault(e =>
-            string.Equals(e.Slug, idOrSlug.Trim(), StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(e.Id.ToString(), idOrSlug.Trim(), StringComparison.OrdinalIgnoreCase));
+        @event ??= await _eventRepository.GetBySlugAsync(idOrSlug.Trim().ToLowerInvariant(), cancellationToken);
 
-        return bySlug is null ? null : MapEventToDto(bySlug);
+        if (@event is null || !@event.IsActive || @event.Status != PublicationStatus.Approved)
+        {
+            return null;
+        }
+
+        return MapEventToDto(@event);
     }
 
     internal static PlaceDto MapPlaceToDto(Place place, DateTimeOffset referenceTimestamp)

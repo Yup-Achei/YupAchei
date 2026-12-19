@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, CheckCircle2, Plus, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 
 import { listAdminPlaces, toggleAdminPlaceStatus } from '@/features/admin/adminStore'
-import { showAdminToast } from '@/features/admin/adminToast'
-import { AdminConfirmDialog } from '@/features/admin/components/AdminConfirmDialog'
 import {
   adminButtonClassName,
   adminFieldClassName,
   type AdminStatusFilter,
 } from '@/features/admin/adminStyles'
+import { showAdminToast } from '@/features/admin/adminToast'
+import { AdminConfirmDialog } from '@/features/admin/components/AdminConfirmDialog'
 import {
   AdminListEmpty,
   AdminListFrame,
@@ -36,7 +36,9 @@ export function AdminPlacesPage() {
   const [searchParams] = useSearchParams()
   const initialStatus = searchParams.get('status')
 
-  const [places, setPlaces] = useState<PlaceDto[]>(() => listAdminPlaces())
+  const [places, setPlaces] = useState<PlaceDto[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [neighborhoodFilter, setNeighborhoodFilter] = useState('')
@@ -47,6 +49,32 @@ export function AdminPlacesPage() {
   const [pendingUnpublish, setPendingUnpublish] = useState<PlaceDto | null>(null)
 
   const neighborhoods = useMemo(() => listOfficialNeighborhoods(), [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        setLoading(true)
+        setError(null)
+        const data = await listAdminPlaces(controller.signal)
+        if (!active) return
+        setPlaces(data)
+      } catch (err) {
+        if (!active || controller.signal.aborted) return
+        setError(err instanceof Error ? err.message : 'Falha ao carregar locais.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void load()
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [])
 
   const counts = useMemo(
     () => ({
@@ -87,15 +115,18 @@ export function AdminPlacesPage() {
     [filteredPlaces, safePage],
   )
 
-  function executeStatusToggle(id: string) {
-    const updated = toggleAdminPlaceStatus(id)
-    if (updated) {
-      setPlaces(listAdminPlaces())
+  async function executeStatusToggle(place: PlaceDto) {
+    try {
+      setError(null)
+      const updated = await toggleAdminPlaceStatus(place)
+      setPlaces((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
       showAdminToast(
         updated.status === 'aprovado'
           ? `"${updated.name}" publicado no catálogo!`
           : `"${updated.name}" movido para revisão.`,
       )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao atualizar status do local.')
     }
   }
 
@@ -104,7 +135,7 @@ export function AdminPlacesPage() {
       setPendingUnpublish(place)
       return
     }
-    executeStatusToggle(place.id)
+    void executeStatusToggle(place)
   }
 
   function clearFilters() {
@@ -119,7 +150,11 @@ export function AdminPlacesPage() {
     <div className="flex flex-col gap-5">
       <AdminPageHeader
         title="Locais"
-        subtitle={`${filteredPlaces.length} ${filteredPlaces.length === 1 ? 'local encontrado' : 'locais encontrados'}`}
+        subtitle={
+          loading
+            ? 'Carregando locais...'
+            : `${filteredPlaces.length} ${filteredPlaces.length === 1 ? 'local encontrado' : 'locais encontrados'}`
+        }
         actions={
           <Link
             to="/admin/locais/novo"
@@ -130,6 +165,12 @@ export function AdminPlacesPage() {
           </Link>
         }
       />
+
+      {error && (
+        <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          {error}
+        </p>
+      )}
 
       <AdminListFrame
         toolbar={
@@ -199,7 +240,9 @@ export function AdminPlacesPage() {
           </>
         }
       >
-        {paginatedPlaces.length === 0 ? (
+        {loading ? (
+          <div className="px-6 py-14 text-center text-sm text-gray-500">Carregando locais...</div>
+        ) : paginatedPlaces.length === 0 ? (
           <AdminListEmpty onClear={clearFilters} />
         ) : (
           <>
@@ -271,8 +314,9 @@ export function AdminPlacesPage() {
         onCancel={() => setPendingUnpublish(null)}
         onConfirm={() => {
           if (pendingUnpublish) {
-            executeStatusToggle(pendingUnpublish.id)
+            const target = pendingUnpublish
             setPendingUnpublish(null)
+            void executeStatusToggle(target)
           }
         }}
       />

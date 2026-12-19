@@ -7,10 +7,11 @@ import { findCategory } from '@/features/categories/categories'
 import { EventDetailDesktop } from '@/features/events/components/EventDetailDesktop'
 import { EventDetailMobile } from '@/features/events/components/EventDetailMobile'
 import type { EventDetailViewProps } from '@/features/events/components/eventDetailView'
-import { findEvent, getEventVenue } from '@/features/events/events'
+import { getEventVenue } from '@/features/events/events'
 import { PhotoViewer } from '@/features/places/components/PhotoViewer'
 import { findTag, type Tag } from '@/features/tags/tags'
 import { useFavorites } from '@/features/favorites/useFavorites'
+import { useEvent, usePlaces } from '@/hooks/useCatalog'
 import { useDetailActions } from '@/hooks/useDetailActions'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -21,13 +22,22 @@ const DESKTOP_QUERY = '(min-width: 1024px)'
 
 export function EventDetailPage() {
   const { id = '' } = useParams()
-  const event = findEvent(id)
+  const { event, loading } = useEvent(id)
+  const places = usePlaces()
   const favorites = useFavorites()
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const { goBack, share, shareStatus } = useDetailActions(event?.titulo ?? '', '/eventos')
 
   useDocumentTitle(event?.titulo ?? 'Evento não encontrado')
+
+  if (loading) {
+    return (
+      <div className="py-16 text-center text-sm font-semibold text-gray-500">
+        Carregando evento...
+      </div>
+    )
+  }
 
   if (!event) {
     return (
@@ -41,7 +51,7 @@ export function EventDetailPage() {
     )
   }
 
-  const venue = getEventVenue(event)
+  const venue = getEventVenue(event, places)
 
   const view: EventDetailViewProps = {
     event,

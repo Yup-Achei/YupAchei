@@ -36,12 +36,12 @@ describe('rotas', () => {
     ).toBeInTheDocument()
   })
 
-  it('deve abrir o evento pelo id', () => {
+  it('deve abrir o evento pelo id', async () => {
     // Id que não existe: a rota abre a tela de detalhe com o aviso próprio.
     renderRoute('/evento/1')
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Evento não encontrado' }),
+      await screen.findByRole('heading', { level: 1, name: 'Evento não encontrado' }),
     ).toBeInTheDocument()
   })
 

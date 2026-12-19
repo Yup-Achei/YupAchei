@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, Info, MapPin, Save, Ticket } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 
@@ -22,7 +22,7 @@ import { EventDetailsSection } from '@/features/admin/components/eventFormSectio
 import { EventLocationSection } from '@/features/admin/components/eventFormSections/EventLocationSection'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import categoriasJson from '@/mocks/categorias.json'
-import type { EventDto } from '@/types/api'
+import type { EventDto, PlaceDto } from '@/types/api'
 
 type EventTabId = 'basic' | 'location' | 'details'
 
@@ -72,19 +72,64 @@ export function AdminEventFormPage() {
 
   useDocumentTitle(isEditing ? 'Editar Evento | Admin' : 'Novo Evento | Admin')
 
-  const places = useMemo(() => listAdminPlaces(), [])
-  const existing = useMemo(() => (id ? getAdminEventById(id) : null), [id])
-
-  const [form, setForm] = useState<EventDto>(() => existing ?? createEmptyEvent())
+  const [places, setPlaces] = useState<PlaceDto[]>([])
+  const [form, setForm] = useState<EventDto>(() => createEmptyEvent())
+  const [loading, setLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [activeTab, setActiveTab] = useState<EventTabId>('basic')
-  const [locationMode, setLocationMode] = useState<'place' | 'free'>(() =>
-    existing?.placeId ? 'place' : 'free',
-  )
+  const [locationMode, setLocationMode] = useState<'place' | 'free'>('free')
   const [slugTouched, setSlugTouched] = useState(isEditing)
   const [editingSlug, setEditingSlug] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (isEditing && !existing) {
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function load() {
+      try {
+        setLoading(true)
+        setNotFound(false)
+        setError(null)
+        const [loadedPlaces, existing] = await Promise.all([
+          listAdminPlaces(controller.signal),
+          id ? getAdminEventById(id, controller.signal) : Promise.resolve(null),
+        ])
+        if (!active) return
+        setPlaces(loadedPlaces)
+        if (id) {
+          if (!existing) {
+            setNotFound(true)
+            return
+          }
+          setForm(existing)
+          setLocationMode(existing.placeId ? 'place' : 'free')
+        }
+      } catch (err) {
+        if (!active || controller.signal.aborted) return
+        setError(err instanceof Error ? err.message : 'Falha ao carregar dados do evento.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void load()
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [id])
+
+  if (loading) {
+    return (
+      <div className={`${panelClassName} p-6 text-sm text-gray-500`}>
+        Carregando dados do evento...
+      </div>
+    )
+  }
+
+  if (isEditing && notFound) {
     return (
       <div className={`${panelClassName} p-6`}>
         <h1 className="text-xl font-bold text-gray-900">Evento não encontrado</h1>
@@ -105,7 +150,11 @@ export function AdminEventFormPage() {
   function handleModeChange(mode: 'place' | 'free') {
     setLocationMode(mode)
     if (mode === 'place') {
-      setForm((prev) => ({ ...prev, placeId: prev.placeId || places[0]?.id || '', freeLocation: null }))
+      setForm((prev) => ({
+        ...prev,
+        placeId: prev.placeId || places[0]?.id || '',
+        freeLocation: null,
+      }))
     } else {
       setForm((prev) => ({
         ...prev,
@@ -129,7 +178,7 @@ export function AdminEventFormPage() {
     }))
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
 
     if (!form.title.trim()) {
@@ -147,8 +196,8 @@ export function AdminEventFormPage() {
       setActiveTab('basic')
       return
     }
-    if (new Date(form.endDate).getTime() < new Date(form.startDate).getTime()) {
-      setError('A data de término não pode ser anterior à data de início.')
+    if (new Date(form.endDate).getTime() <= new Date(form.startDate).getTime()) {
+      setError('A data de término deve ser posterior à data de início.')
       setActiveTab('basic')
       return
     }
@@ -163,36 +212,27 @@ export function AdminEventFormPage() {
       return
     }
 
-    setError(null)
-    const saved = saveAdminEvent({
-      ...form,
-      slug: form.slug.trim() || slugify(form.title),
-      placeId: locationMode === 'place' ? form.placeId : null,
-      freeLocation:
-        locationMode === 'free' && form.freeLocation
-          ? {
-              ...form.freeLocation,
-              name: form.freeLocation.name.trim(),
-              addressText: form.freeLocation.addressText?.trim() || null,
-              neighborhood: form.freeLocation.neighborhood?.trim() || null,
-            }
-          : null,
-      ticketUrl: form.ticketUrl?.trim() || null,
-      organizer: form.organizer?.name.trim()
-        ? {
-            name: form.organizer.name.trim(),
-            publicContact: form.organizer.publicContact?.trim() || null,
-            isVerified: form.organizer.isVerified,
-          }
-        : null,
-    })
+    try {
+      setSaving(true)
+      setError(null)
+      const saved = await saveAdminEvent({
+        ...form,
+        slug: form.slug.trim() || slugify(form.title),
+        placeId: locationMode === 'place' ? form.placeId : null,
+        freeLocation: locationMode === 'free' ? form.freeLocation : null,
+      })
 
-    showAdminToast(isEditing ? `"${saved.title}" atualizado!` : `"${saved.title}" cadastrado!`)
-    navigate('/admin/eventos')
+      showAdminToast(isEditing ? `"${saved.title}" atualizado!` : `"${saved.title}" cadastrado!`)
+      navigate('/admin/eventos')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Falha ao salvar evento.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-5">
       <AdminPageHeader
         title={isEditing ? form.title : 'Cadastrar novo evento'}
         subtitle="Preencha as etapas abaixo e salve quando terminar"
@@ -206,9 +246,13 @@ export function AdminEventFormPage() {
           </Link>
         }
         actions={
-          <button type="submit" className={adminButtonClassName({ variant: 'primary', size: 'md' })}>
+          <button
+            type="submit"
+            disabled={saving}
+            className={`${adminButtonClassName({ variant: 'primary', size: 'md' })} disabled:opacity-60`}
+          >
             <Save className="size-4" aria-hidden="true" />
-            <span>Salvar evento</span>
+            <span>{saving ? 'Salvando...' : 'Salvar evento'}</span>
           </button>
         }
       />

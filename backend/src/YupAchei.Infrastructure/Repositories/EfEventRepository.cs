@@ -23,6 +23,74 @@ public sealed class EfEventRepository : IEventRepository
     public Task<Event?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         _context.Events.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
+    public Task<Event?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return Task.FromResult<Event?>(null);
+        }
+
+        var normalized = slug.Trim().ToLowerInvariant();
+        return _context.Events.FirstOrDefaultAsync(e => e.Slug == normalized, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Event>> SearchAdminAsync(
+        AdminEventSearchCriteria criteria,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        var query = _context.Events
+            .AsNoTracking()
+            .Where(e => e.IsActive);
+
+        if (criteria.Category.HasValue)
+        {
+            var category = criteria.Category.Value;
+            query = query.Where(e => e.Category == category);
+        }
+
+        if (criteria.Status.HasValue)
+        {
+            var status = criteria.Status.Value;
+            query = query.Where(e => e.Status == status);
+        }
+
+        if (!string.IsNullOrWhiteSpace(criteria.SearchTerm))
+        {
+            var pattern = $"%{EscapeLike(criteria.SearchTerm.Trim())}%";
+            query = query.Where(e =>
+                EF.Functions.ILike(e.Title, pattern) ||
+                EF.Functions.ILike(e.Slug, pattern));
+        }
+
+        return await query
+            .OrderByDescending(e => e.StartDate)
+            .ThenBy(e => e.Title)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<bool> ExistsBySlugAsync(
+        string slug,
+        Guid? excludeId = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return Task.FromResult(false);
+        }
+
+        var normalized = slug.Trim().ToLowerInvariant();
+        var query = _context.Events.AsNoTracking().Where(e => e.Slug == normalized);
+        if (excludeId.HasValue)
+        {
+            var excluded = excludeId.Value;
+            query = query.Where(e => e.Id != excluded);
+        }
+
+        return query.AnyAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Event>> SearchActiveAsync(
         EventSearchCriteria criteria,
         CancellationToken cancellationToken = default)
@@ -83,4 +151,19 @@ public sealed class EfEventRepository : IEventRepository
         await _context.Events.AddAsync(@event, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task UpdateAsync(Event @event, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(@event);
+
+        if (_context.Entry(@event).State == EntityState.Detached)
+        {
+            _context.Events.Update(@event);
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string EscapeLike(string value) =>
+        value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }

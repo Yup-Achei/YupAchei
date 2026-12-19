@@ -112,10 +112,7 @@ public sealed class Place : AggregateRoot
 
         if (vibeTags is not null)
         {
-            foreach (var tag in vibeTags.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).Distinct(StringComparer.OrdinalIgnoreCase))
-            {
-                _vibeTags.Add(tag);
-            }
+            _vibeTags.AddRange(NormalizeVibeTags(vibeTags));
         }
 
         if (photos is not null)
@@ -184,6 +181,105 @@ public sealed class Place : AggregateRoot
 
         AverageRating = Math.Round(newAverage, 2);
         ReviewCount = totalReviews;
+    }
+
+    public void Update(
+        string name,
+        string slug,
+        string description,
+        PlaceCategory category,
+        PlaceKind kind,
+        Address address,
+        GeoCoordinates coordinates,
+        PriceRange priceRange,
+        bool isOpen24Hours,
+        WeeklySchedule openingHours,
+        string? notes,
+        UsefulLinks links,
+        IEnumerable<string>? vibeTags,
+        IEnumerable<MediaAsset>? photos,
+        string recommendedBy,
+        bool isSponsored,
+        PlaceVerification verification,
+        DateTimeOffset? updatedAt = null)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new DomainException("O nome do lugar é obrigatório.");
+        }
+
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            throw new DomainException("O slug do lugar é obrigatório.");
+        }
+
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            throw new DomainException("A descrição do lugar é obrigatória.");
+        }
+
+        if (!ValidPlaceCategories.Contains(category))
+        {
+            throw new DomainException($"A categoria '{category}' não é válida para um Lugar.");
+        }
+
+        ArgumentNullException.ThrowIfNull(address);
+        ArgumentNullException.ThrowIfNull(coordinates);
+        ArgumentNullException.ThrowIfNull(priceRange);
+        ArgumentNullException.ThrowIfNull(openingHours);
+        ArgumentNullException.ThrowIfNull(links);
+        ArgumentNullException.ThrowIfNull(verification);
+
+        var normalizedTags = NormalizeVibeTags(vibeTags);
+
+        Name = name.Trim();
+        Slug = slug.Trim().ToLowerInvariant();
+        Description = description.Trim();
+        Category = category;
+        Kind = kind;
+        Address = address;
+        Coordinates = coordinates;
+        PriceRange = priceRange;
+        IsOpen24Hours = isOpen24Hours;
+        OpeningHours = openingHours;
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        Links = links;
+        RecommendedBy = string.IsNullOrWhiteSpace(recommendedBy) ? "Equipe Yup Achei" : recommendedBy.Trim();
+        IsSponsored = isSponsored;
+        Verification = verification;
+        UpdatedAt = updatedAt ?? DateTimeOffset.UtcNow;
+
+        _vibeTags.Clear();
+        _vibeTags.AddRange(normalizedTags);
+
+        _photos.Clear();
+        if (photos is not null)
+        {
+            _photos.AddRange(photos);
+        }
+    }
+
+    private static List<string> NormalizeVibeTags(IEnumerable<string>? vibeTags)
+    {
+        if (vibeTags is null)
+        {
+            return [];
+        }
+
+        var normalized = vibeTags
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var hasPetFriendly = normalized.Any(t => string.Equals(t, "pet-friendly", StringComparison.OrdinalIgnoreCase));
+        var hasNoPets = normalized.Any(t => string.Equals(t, "sem-pets", StringComparison.OrdinalIgnoreCase));
+        if (hasPetFriendly && hasNoPets)
+        {
+            throw new DomainException("Não é possível combinar as tags 'pet-friendly' e 'sem-pets' no mesmo lugar.");
+        }
+
+        return normalized;
     }
 
     public void Approve()
