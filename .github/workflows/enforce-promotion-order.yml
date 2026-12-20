@@ -1,0 +1,124 @@
+name: Enforce Promotion Order
+
+on:
+  pull_request:
+    branches:
+      - staging
+      - production
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: enforce-promotion-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  enforce-order:
+    name: Enforce Promotion Order
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate source branch and upstream CI status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          REQUIRED_SOURCE=""
+
+          if [ "$BASE_REF" = "staging" ]; then
+            REQUIRED_SOURCE="development"
+          elif [ "$BASE_REF" = "production" ]; then
+            REQUIRED_SOURCE="staging"
+          else
+            echo "Branch alvo não gerenciada por este gate: ${BASE_REF}"
+            exit 0
+          fi
+
+          if [ "$HEAD_REF" != "$REQUIRED_SOURCE" ]; then
+            {
+              echo "### Promoção bloqueada"
+              echo "- **Destino:** \`${BASE_REF}\`"
+              echo "- **Origem recebida:** \`${HEAD_REF}\`"
+              echo "- **Origem obrigatória:** \`${REQUIRED_SOURCE}\`"
+              echo ""
+              echo "A sequência obrigatória do repositório é: \`development\` -> \`staging\` -> \`production\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::PR para '${BASE_REF}' só é permitido a partir de '${REQUIRED_SOURCE}' (recebido: '${HEAD_REF}')."
+            exit 1
+          fi
+
+          echo "Origem válida: ${HEAD_REF} -> ${BASE_REF}. Verificando CI do commit ${HEAD_SHA}..."
+
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+
+          repo = os.environ["REPO"]
+          head_sha = os.environ["HEAD_SHA"]
+          required_source = os.environ["REQUIRED_SOURCE"] if "REQUIRED_SOURCE" in os.environ else ""
+          base_ref = os.environ["BASE_REF"]
+          token = os.environ["GH_TOKEN"]
+
+          expected_wf = "CI Development" if base_ref == "staging" else "CI Promotion"
+          expected_branch = "development" if base_ref == "staging" else "staging"
+
+          url = f"https://api.github.com/repos/{repo}/actions/runs?head_sha={head_sha}&per_page=30"
+          req = urllib.request.Request(
+              url,
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "yupachei-promotion-gate",
+              },
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              data = json.load(resp)
+
+          runs = data.get("workflow_runs", [])
+          matching = [
+              r for r in runs
+              if r.get("name") == expected_wf
+              and r.get("head_branch") == expected_branch
+              and r.get("event") in ("push", "workflow_dispatch")
+          ]
+
+          summary_path = os.environ["GITHUB_STEP_SUMMARY"]
+          with open(summary_path, "a", encoding="utf-8") as s:
+              s.write(f"### Gate de Promoção: `{expected_branch}` → `{base_ref}`\n")
+              s.write(f"- **Commit avaliado:** `{head_sha[:7]}`\n")
+              s.write(f"- **Workflow exigido:** `{expected_wf}`\n")
+
+              if not matching:
+                  s.write("- **Status:** ❌ Nenhuma execução encontrada para este commit na branch de origem.\n")
+                  print(
+                      f"::error::Nenhuma execução concluída de '{expected_wf}' encontrada em '{expected_branch}' para o commit {head_sha[:7]}.",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+
+              latest = sorted(matching, key=lambda r: r.get("created_at", ""), reverse=True)[0]
+              status = latest.get("status")
+              conclusion = latest.get("conclusion")
+              html_url = latest.get("html_url", "")
+              s.write(f"- **Última execução:** `{status}` / `{conclusion}` ([ver run]({html_url}))\n")
+
+              if status != "completed" or conclusion != "success":
+                  print(
+                      f"::error::O workflow '{expected_wf}' na branch '{expected_branch}' não está verde (status={status}, conclusion={conclusion}).",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+
+              s.write("- **Resultado:** ✅ Aprovado para promoção.\n")
+          print(f"Promoção autorizada: {expected_branch} ({head_sha[:7]}) -> {base_ref}")
+          PY
