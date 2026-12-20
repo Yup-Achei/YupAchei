@@ -37,19 +37,19 @@ jobs:
       - name: Check VPS credentials availability
         id: check
         env:
-          VPS_HOST: ${{ secrets.HOSTINGER_HOST }}
-          VPS_USER: ${{ secrets.HOSTINGER_USER }}
-          VPS_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
           if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_KEY" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
             {
               echo "### Deploy adiado (aguardando credenciais da VPS Hostinger)"
-              echo "Configure no GitHub Environment \`development\` os secrets:"
-              echo "- \`HOSTINGER_HOST\`"
-              echo "- \`HOSTINGER_USER\`"
-              echo "- \`HOSTINGER_SSH_KEY\`"
-              echo "- \`VPS_APP_DIR\` (opcional, padrão: \`/opt/yupachei-dev\`)"
+              echo "Configure nos Secrets do repositório (ou Environment \`development\`) os secrets:"
+              echo "- \`VPS_HOST\`"
+              echo "- \`VPS_USER\`"
+              echo "- \`VPS_SSH_KEY\`"
+              echo "- \`VPS_APP_DIR\` (opcional, padrão: \`/opt/stacks/dev\`)"
               echo "- \`HOSTINGER_PORT\` (opcional, padrão: \`22\`)"
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -78,13 +78,13 @@ jobs:
         uses: appleboy/ssh-action@v1.2.0
         env:
           IMAGE_TAG: ${{ steps.tag.outputs.image_tag }}
-          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR || '/opt/yupachei-dev' }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR || '/opt/stacks/dev' }}
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          host: ${{ secrets.HOSTINGER_HOST }}
-          username: ${{ secrets.HOSTINGER_USER }}
-          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.HOSTINGER_PORT || 22 }}
           envs: IMAGE_TAG,VPS_APP_DIR,GHCR_USER,GHCR_TOKEN
           script: |

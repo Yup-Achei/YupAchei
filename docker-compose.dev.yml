@@ -14,7 +14,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__DefaultConnection: ${SUPABASE_DB_CONNECTION:?Defina SUPABASE_DB_CONNECTION no .env da VPS}
+      ConnectionStrings__DefaultConnection: ${SUPABASE_DB_CONNECTION:-}
       Admin__ApiKey: ${ADMIN_API_KEY:?Defina ADMIN_API_KEY forte no .env da VPS (sem fallback yup-admin-dev)}
       Database__SeedOnStartup: ${DATABASE_SEED_ON_STARTUP:-false}
       Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:?Defina CORS_ALLOWED_ORIGIN no .env da VPS}
