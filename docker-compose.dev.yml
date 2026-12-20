@@ -1,0 +1,60 @@
+# Stack de desenvolvimento para VPS Hostinger (imagens imutáveis do GHCR + Supabase).
+# Não expõe portas publicamente: escuta apenas em 127.0.0.1 para ser publicada atrás
+# de reverse proxy (Caddy/Traefik/Nginx) + camada de acesso restrito (Tailscale/Cloudflare Access/Basic Auth).
+
+services:
+  backend:
+    image: ghcr.io/yup-achei/yupachei-backend:${IMAGE_TAG:-dev}
+    container_name: yupachei-dev-backend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8088:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: ${SUPABASE_DB_CONNECTION:?Defina SUPABASE_DB_CONNECTION no .env da VPS}
+      Admin__ApiKey: ${ADMIN_API_KEY:?Defina ADMIN_API_KEY forte no .env da VPS (sem fallback yup-admin-dev)}
+      Database__SeedOnStartup: ${DATABASE_SEED_ON_STARTUP:-false}
+      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:?Defina CORS_ALLOWED_ORIGIN no .env da VPS}
+    volumes:
+      - yupachei_dev_uploads:/app/wwwroot/uploads
+    networks:
+      - yupachei-dev-net
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  frontend:
+    image: ghcr.io/yup-achei/yupachei-frontend:${IMAGE_TAG:-dev}
+    container_name: yupachei-dev-frontend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8089:80"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    networks:
+      - yupachei-dev-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+volumes:
+  yupachei_dev_uploads:
+
+networks:
+  yupachei-dev-net:
+    driver: bridge

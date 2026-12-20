@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/*.suo
+.vs/
+.git/
+.env
+.env.*
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+src/YupAchei.API/wwwroot/uploads/
+*.log
+*.md
+Dockerfile
+.dockerignore

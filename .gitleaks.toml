@@ -1,0 +1,13 @@
+title = "YupAchei Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore example templates and test artifacts"
+paths = [
+  '''^\.env\.dev\.example$''',
+  '''^frontend/\.env\.example$''',
+  '''^TestResults/''',
+  '''^frontend/coverage/'''
+]
