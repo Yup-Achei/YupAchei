@@ -11,15 +11,29 @@ COPY src/YupAchei.API/YupAchei.API.csproj src/YupAchei.API/
 
 RUN dotnet restore src/YupAchei.API/YupAchei.API.csproj
 
-# Copia código-fonte e compila
+# Copia código-fonte e publica
 COPY src/ src/
-RUN dotnet publish src/YupAchei.API/YupAchei.API.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish src/YupAchei.API/YupAchei.API.csproj \
+    -c Release \
+    -o /app/publish \
+    --no-restore
 
-# Imagem de execução ASP.NET Core (.NET 10)
+# Imagem de execução ASP.NET Core (.NET 10) — usuário não-root
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-EXPOSE 8080
-ENV ASPNETCORE_URLS=http://+:8080
-COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "YupAchei.API.dll"]
 
+LABEL org.opencontainers.image.source="https://github.com/Yup-Achei/YupAchei" \
+      org.opencontainers.image.description="YupAchei Backend API (.NET 10)"
+
+ENV ASPNETCORE_URLS=http://+:8080 \
+    DOTNET_EnableDiagnostics=0
+
+COPY --from=build /app/publish .
+
+# Garante diretório de uploads gravável pelo usuário não-root da imagem oficial
+RUN mkdir -p /app/wwwroot/uploads && chown -R "$APP_UID:$APP_UID" /app/wwwroot
+
+USER $APP_UID
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "YupAchei.API.dll"]

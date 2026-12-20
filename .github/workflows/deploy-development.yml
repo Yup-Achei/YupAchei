@@ -1,0 +1,135 @@
+name: Deploy Development (Hostinger VPS)
+
+on:
+  workflow_run:
+    workflows:
+      - CI Development
+    types:
+      - completed
+    branches:
+      - development
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Tag da imagem no GHCR (ex.: sha-179fd8e ou dev)'
+        required: false
+        default: 'dev'
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-development-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Hostinger VPS (development)
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    environment:
+      name: development
+    steps:
+      - name: Check VPS credentials availability
+        id: check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Deploy adiado (aguardando credenciais da VPS Hostinger)"
+              echo "Configure nos Secrets do repositório (ou Environment \`development\`) os secrets:"
+              echo "- \`VPS_HOST\`"
+              echo "- \`VPS_USER\`"
+              echo "- \`VPS_SSH_KEY\`"
+              echo "- \`VPS_APP_DIR\` (opcional, padrão: \`/opt/stacks/dev\`)"
+              echo "- \`HOSTINGER_PORT\` (opcional, padrão: \`22\`)"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve image tag
+        id: tag
+        if: steps.check.outputs.configured == 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.image_tag }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            SHORT_SHA="${RUN_SHA::7}"
+            TAG="sha-${SHORT_SHA}"
+          fi
+          echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Deploying image tag: ${TAG}"
+
+      - name: Deploy over SSH with healthcheck & rollback
+        if: steps.check.outputs.configured == 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          IMAGE_TAG: ${{ steps.tag.outputs.image_tag }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR || '/opt/stacks/dev' }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.HOSTINGER_PORT || 22 }}
+          envs: IMAGE_TAG,VPS_APP_DIR,GHCR_USER,GHCR_TOKEN
+          script: |
+            set -euo pipefail
+            cd "$VPS_APP_DIR"
+
+            if [ ! -f ".env" ]; then
+              echo "ERROR: $VPS_APP_DIR/.env não encontrado na VPS." >&2
+              exit 1
+            fi
+
+            PREV_TAG=""
+            if [ -f ".last_good_tag" ]; then
+              PREV_TAG="$(cat .last_good_tag)"
+            fi
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+            export IMAGE_TAG
+            docker compose -f docker-compose.dev.yml pull
+            docker compose -f docker-compose.dev.yml up -d --remove-orphans
+
+            echo "Aguardando healthcheck dos serviços..."
+            OK=false
+            for i in $(seq 1 18); do
+              if curl -fsS http://127.0.0.1:8088/health >/dev/null 2>&1 && \
+                 curl -fsS http://127.0.0.1:8089/ >/dev/null 2>&1; then
+                OK=true
+                break
+              fi
+              sleep 5
+            done
+
+            if [ "$OK" != "true" ]; then
+              echo "ERROR: Smoke test falhou após deploy da tag ${IMAGE_TAG}." >&2
+              if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$IMAGE_TAG" ]; then
+                echo "Iniciando rollback automático para ${PREV_TAG}..." >&2
+                export IMAGE_TAG="$PREV_TAG"
+                docker compose -f docker-compose.dev.yml pull
+                docker compose -f docker-compose.dev.yml up -d --remove-orphans
+              fi
+              exit 1
+            fi
+
+            echo "$IMAGE_TAG" > .last_good_tag
+            docker logout ghcr.io || true
+            docker image prune -f --filter "until=168h" || true
+            echo "Deploy concluído com sucesso: ${IMAGE_TAG}"
