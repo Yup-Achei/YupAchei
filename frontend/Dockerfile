@@ -12,7 +12,9 @@ COPY . .
 RUN npm run build
 
 # Estágio de runtime com Nginx para SPA + proxy interno para a API
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.30-alpine AS runtime
+
+RUN apk upgrade --no-cache
 
 LABEL org.opencontainers.image.source="https://github.com/Yup-Achei/YupAchei" \
       org.opencontainers.image.description="YupAchei Frontend SPA (React + Vite + Nginx)"
