@@ -43,8 +43,8 @@ services:
       - ALL
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,size=32m
-      - /var/cache/nginx:rw,noexec,nosuid,size=32m
+      - /tmp:rw,noexec,nosuid,mode=1777,size=32m
+      - /var/cache/nginx:rw,noexec,nosuid,mode=1777,size=32m
     ports:
       - "127.0.0.1:8089:8080"
     depends_on:
