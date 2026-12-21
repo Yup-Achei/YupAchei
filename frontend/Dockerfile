@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build
 
 # Estágio de runtime com Nginx oficial atualizado rodando como usuário não-root (nginx)
-FROM nginx:1.30-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 
 RUN apk upgrade --no-cache \
  && sed -i 's|/run/nginx.pid|/tmp/nginx.pid|g; s|/var/run/nginx.pid|/tmp/nginx.pid|g; /^user  nginx;/d' /etc/nginx/nginx.conf \
