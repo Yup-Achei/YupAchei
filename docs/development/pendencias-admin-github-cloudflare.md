@@ -1,8 +1,8 @@
 # Checklist de Configurações Pendentes (Admin / Dona do Repositório)
 
-Este guia reúne, passo a passo, **apenas** as configurações que exigem permissão de **administrador** na organização/repositório GitHub (`Yup-Achei/YupAchei`) ou acesso ao painel de **DNS / Cloudflare** do domínio oficial.
+Este guia reúne, passo a passo, **apenas** as configurações que exigem permissão de **administrador** na organização/repositório GitHub (`Yup-Achei/YupAchei`) ou acesso ao painel do **Registro.br** do domínio oficial.
 
-Toda a infraestrutura da VPS Hostinger, o túnel `cloudflared`, o hardening de segurança (SSH *forced-command*, `ufw`, `fail2ban`, rotação de logs, containers não-root/`read_only`/`cap_drop: [ALL]`), o Dependabot e a automação de releases SemVer **já estão concluídos e funcionando**.
+Toda a infraestrutura da VPS Hostinger, o túnel `cloudflared`, o hardening de segurança (SSH *forced-command*, `ufw`, `fail2ban`, rotação de logs, containers não-root/`read_only`/`cap_drop: [ALL]`), o Dependabot e a automação de releases SemVer **já estão concluídos e funcionando**. O acesso ao **Cloudflare** e ao **Supabase** já está sob responsabilidade do time técnico (Michel).
 
 > **Segurança:** este documento não contém senhas, tokens nem chaves privadas. Nunca envie segredos em PRs, issues ou chats abertos.
 
@@ -13,11 +13,10 @@ Toda a infraestrutura da VPS Hostinger, o túnel `cloudflared`, o hardening de s
 | # | Área | Objetivo | Impacto |
 | :-: | :--- | :--- | :--- |
 | 1 | GitHub Actions | Permitir que o `GITHUB_TOKEN` crie tags e Releases automáticas | Necessário para o `Automated Release (SemVer)` publicar `v0.1.0-dev.1`, `-rc.N` e `vX.Y.Z` |
-| 2 | GitHub Branches | Ativar **Branch Protection / Rulesets** em `development`, `staging` e `production` | **Único item crítico pendente** — impede push direto e burla do fluxo de promoção |
+| 2 | GitHub Branches | Ativar **Branch Protection / Rulesets** em `development`, `staging` e `production` | **Único item crítico pendente** — trava o botão de **Merge** até o pipeline passar e impede push direto |
 | 3 | GitHub Environments | Criar Environments `development`, `staging` e `production` (com aprovação manual em `production`) | Isola os segredos de deploy por ambiente |
 | 4 | GitHub Code Security | Ativar Secret Scanning, Push Protection e alertas do Dependabot | Previne vazamento acidental de credenciais e dependências vulneráveis |
-| 5 | Cloudflare / Domínio | Apontar o subdomínio de `dev` no **Cloudflare Tunnel** (`127.0.0.1:8089`) e ativar **Cloudflare Access** | Substitui o link temporário por endereço oficial HTTPS protegido |
-| 6 | Supabase *(quando pronto)* | Criar projetos separados por ambiente (`dev`, `staging`, `prod`) | Sai dos dados simulados em memória |
+| 5 | Registro.br | Alterar os **nameservers (DNS)** do domínio oficial para os nameservers da Cloudflare | Libera o túnel e o endereço HTTPS definitivo (`dev.*`, `staging.*`, produção) |
 
 ---
 
@@ -36,7 +35,9 @@ Toda a infraestrutura da VPS Hostinger, o túnel `cloudflared`, o hardening de s
 
 ## Passo 2 — Branch Protection / Rulesets (Crítico #2)
 
-Sem essa regra, qualquer pessoa com permissão de escrita pode fazer push direto em `staging` ou `production`, contornando o gate `enforce-promotion-order.yml`.
+Esta regra faz duas coisas essenciais:
+1. **Bloqueia o botão de Merge** enquanto os testes/análises de segurança do pipeline não estiverem verdes.
+2. **Impede push direto** em `staging` e `production`, evitando que alguém contorne o gate `enforce-promotion-order.yml`.
 
 1. Vá em **Settings → Branches** (ou **Settings → Rules → Rulesets**).
 2. Crie uma regra para **cada uma** das três branches abaixo:
@@ -107,65 +108,31 @@ Em repositório público, estes recursos do GitHub são gratuitos:
 
 ---
 
-## Passo 5 — Cloudflare Tunnel: Endereço Oficial de `dev` + Proteção de Acesso
+## Passo 5 — Registro.br (Delegação de DNS para a Cloudflare)
 
-O conector `cloudflared` já está instalado, saudável e rodando como serviço permanente (`systemd`) na VPS Hostinger. Nenhuma porta HTTP/HTTPS (`80`/`443`) foi aberta no firewall da VPS — todo o tráfego entra exclusivamente pelo túnel da Cloudflare.
+O **Cloudflare** (túnel `cloudflared`, *Public Hostnames* e *Cloudflare Access*) já está sob controle técnico do Michel. A única ação necessária no **Registro.br** é delegar os nameservers do domínio oficial para a conta da Cloudflare:
 
-### 5.1. Criar o Public Hostname para `development`
-1. Acesse o painel **Cloudflare Zero Trust → Networks → Tunnels**.
-2. Selecione o túnel da VPS Hostinger e clique em **Edit / Configure**.
-3. Abra a aba **Public Hostname** → **Add a public hostname**.
-4. Preencha:
-   - **Subdomain:** `dev` *(ou o nome escolhido, ex.: `dev.yupachei.com.br`)*
-   - **Domain:** selecione o domínio oficial do YupAchei
-   - **Type:** `HTTP`
-   - **URL:** `127.0.0.1:8089`
-   > **Atenção:** use **`127.0.0.1:8089`** (não `8080`). O container do frontend escuta em `8089` no host e já faz proxy interno de `/api/` e `/uploads/` para o backend (`8080` na rede interna Docker).
-5. Clique em **Save hostname**.
+1. Acesse [registro.br](https://registro.br) e entre com a conta proprietária do domínio.
+2. Clique no domínio oficial do **YupAchei**.
+3. Role até a seção **DNS** e clique em **Alterar Servidores DNS**.
+4. Substitua os nameservers atuais pelos **2 nameservers da Cloudflare** que o Michel informar *(ex.: `nome1.ns.cloudflare.com` e `nome2.ns.cloudflare.com`)*.
+5. Clique em **Salvar dados**.
 
-### 5.2. *(Recomendado)* Proteger `dev` com Cloudflare Access (Login por E-mail / OTP)
-Como `dev` roda com `ASPNETCORE_ENVIRONMENT=Development`, é altamente recomendado deixá-lo restrito à equipe:
+> **Prazo:** a propagação no Registro.br costuma levar de alguns minutos até algumas horas. Assim que propagar, o Michel assume no painel da Cloudflare (Public Hostname `dev` → `HTTP 127.0.0.1:8089`, Cloudflare Access com OTP por e-mail e atualização de `CORS_ALLOWED_ORIGIN` na VPS).
 
-1. No **Cloudflare Zero Trust**, vá em **Access → Applications → Add an application**.
-2. Escolha **Self-hosted**.
-3. Defina o domínio exatamente igual ao hostname criado (ex.: `dev.yupachei.com.br`).
-4. Crie uma política **Allow** incluindo apenas os e-mails (ou domínio de e-mail) dos integrantes da equipe.
-5. Em **Authentication**, mantenha **One-time PIN** (envia código de 6 dígitos por e-mail — zero custo, sem senha extra).
-6. Salve.
-
-### 5.3. Avisar o responsável pela VPS após criar o hostname
-Assim que o subdomínio estiver salvo, informe a URL HTTPS oficial (ex.: `https://dev.yupachei.com.br`) para que seja atualizada a variável `CORS_ALLOWED_ORIGIN` em `/opt/stacks/dev/.env` e recriada a stack:
-
-```bash
-cd /opt/stacks/dev && docker compose -f docker-compose.dev.yml up -d
-```
-
----
-
-## Passo 6 — Banco de Dados Supabase *(quando for sair dos dados fakes)*
-
-Atualmente o backend opera automaticamente com repositórios em memória quando `ConnectionStrings:DefaultConnection` está vazio. Quando o Supabase for provisionado:
-
-1. Crie **um projeto Supabase separado por ambiente** (nunca compartilhe o mesmo banco entre `dev`, `staging` e `production`):
-   - `yupachei-dev`
-   - `yupachei-staging`
-   - `yupachei-prod`
-2. Forneça por **canal seguro** (nunca em issue/PR/chat público) a string de conexão PostgreSQL (formato Npgsql, com `SSL Mode=Require`) do ambiente `development` para ser preenchida em `/opt/stacks/dev/.env` (`SUPABASE_DB_CONNECTION`).
+> **Supabase:** já sob acesso do time técnico; será configurado por ambiente (`dev`, `staging`, `prod`) quando o projeto sair dos dados em memória (`KAN-88`).
 
 ---
 
 ## Checklist Final para Marcar
 
 - [ ] Passo 1 — `Workflow permissions` em **Read and write permissions**
-- [ ] Passo 2.1 — Branch protection ativa em `development`
+- [ ] Passo 2.1 — Branch protection ativa em `development` (botão de Merge travado até CI/CodeQL passar)
 - [ ] Passo 2.2 — Branch protection ativa em `staging`
 - [ ] Passo 2.3 — Branch protection ativa em `production`
 - [ ] Passo 3 — Environments `development`, `staging` e `production` criados (com revisão obrigatória em `production`)
 - [ ] Passo 4 — Secret Scanning, Push Protection e Dependabot alerts ativados
-- [ ] Passo 5.1 — Public Hostname `dev` → `HTTP 127.0.0.1:8089` criado no Cloudflare Tunnel
-- [ ] Passo 5.2 — Cloudflare Access (OTP por e-mail) ativado para o ambiente `dev`
-- [ ] Passo 5.3 — URL oficial de `dev` informada para atualizar `CORS_ALLOWED_ORIGIN` na VPS
-- [ ] Passo 6 — Projetos Supabase criados (quando aplicável)
+- [ ] Passo 5 — Nameservers do domínio no **Registro.br** apontados para a Cloudflare
 
 ---
 
