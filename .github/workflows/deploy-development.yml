@@ -40,6 +40,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_FINGERPRINT: ${{ secrets.VPS_HOST_FINGERPRINT }}
         run: |
           if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_KEY" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
@@ -49,10 +50,14 @@ jobs:
               echo "- \`VPS_HOST\`"
               echo "- \`VPS_USER\`"
               echo "- \`VPS_SSH_KEY\`"
+              echo "- \`VPS_HOST_FINGERPRINT\` (recomendado para prevenir MITM)"
               echo "- \`VPS_APP_DIR\` (opcional, padrão: \`/opt/stacks/dev\`)"
               echo "- \`HOSTINGER_PORT\` (opcional, padrão: \`22\`)"
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
+          fi
+          if [ -z "$VPS_FINGERPRINT" ]; then
+            echo "::warning::Secret VPS_HOST_FINGERPRINT ausente; defina o fingerprint da chave do host SSH para mitigar MITM."
           fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
 
@@ -70,12 +75,16 @@ jobs:
             SHORT_SHA="${RUN_SHA::7}"
             TAG="sha-${SHORT_SHA}"
           fi
+          if ! [[ "$TAG" =~ ^(dev|sha-[0-9a-f]{7,40})$ ]]; then
+            echo "::error::Tag de imagem inválida: '${TAG}'. Permitido apenas 'dev' ou 'sha-<hex>'."
+            exit 1
+          fi
           echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Deploying image tag: ${TAG}"
 
       - name: Deploy over SSH with healthcheck & rollback
         if: steps.check.outputs.configured == 'true'
-        uses: appleboy/ssh-action@v1.2.0
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
         env:
           IMAGE_TAG: ${{ steps.tag.outputs.image_tag }}
           VPS_APP_DIR: ${{ secrets.VPS_APP_DIR || '/opt/stacks/dev' }}
@@ -85,6 +94,7 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_HOST_FINGERPRINT }}
           port: ${{ secrets.HOSTINGER_PORT || 22 }}
           envs: IMAGE_TAG,VPS_APP_DIR,GHCR_USER,GHCR_TOKEN
           script: |
