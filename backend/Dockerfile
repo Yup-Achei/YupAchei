@@ -19,7 +19,7 @@ RUN dotnet publish src/YupAchei.API/YupAchei.API.csproj \
     --no-restore
 
 # Imagem de execução ASP.NET Core (.NET 10) — usuário não-root
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 
 LABEL org.opencontainers.image.source="https://github.com/Yup-Achei/YupAchei" \
