@@ -1,5 +1,5 @@
 # Multi-stage build para YupAchei.API (.NET 10)
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /app
 
 # Copia arquivos de configuração e projetos para cache de camadas
