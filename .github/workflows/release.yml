@@ -1,0 +1,94 @@
+name: Automated Release (SemVer)
+
+on:
+  workflow_run:
+    workflows:
+      - CI Development
+      - CI Promotion
+    types:
+      - completed
+    branches:
+      - development
+      - staging
+      - production
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch alvo para gerar release'
+        required: true
+        default: 'development'
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+      dry_run:
+        description: 'Apenas simular (nao cria tag nem release)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-semver-${{ github.event.workflow_run.head_branch || inputs.branch || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag & Publish GitHub Release (SemVer)
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    steps:
+      - name: Resolve target branch and commit SHA
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WF_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WF_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          DEFAULT_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "branch=${INPUT_BRANCH}" >> "$GITHUB_OUTPUT"
+            echo "sha=${DEFAULT_SHA}" >> "$GITHUB_OUTPUT"
+            echo "dry_run=${INPUT_DRY_RUN}" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=${WF_BRANCH}" >> "$GITHUB_OUTPUT"
+            echo "sha=${WF_SHA}" >> "$GITHUB_OUTPUT"
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository with full history and tags
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run SemVer Release Manager
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TARGET_BRANCH: ${{ steps.target.outputs.branch }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+          DRY_RUN: ${{ steps.target.outputs.dry_run }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ "$DRY_RUN" = "true" ]; then
+            EXTRA_ARGS+=(--dry-run)
+          fi
+          python3 .github/scripts/release_semver.py \
+            --branch "$TARGET_BRANCH" \
+            --sha "$TARGET_SHA" \
+            --initial-version "0.1.0" \
+            "${EXTRA_ARGS[@]}"
