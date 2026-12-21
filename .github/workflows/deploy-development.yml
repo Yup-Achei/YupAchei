@@ -109,20 +109,45 @@ jobs:
           printf '%s\n' "$VPS_KEY" > "$SSH_DIR/id_ed25519"
           chmod 600 "$SSH_DIR/id_ed25519"
 
-          # Coleta chaves do host e aceita somente a que corresponder ao fingerprint confiável
+          # Remove possíveis espaços/quebras de linha (\r\n) do secret
+          VPS_FINGERPRINT="$(printf '%s' "$VPS_FINGERPRINT" | tr -d '[:space:]')"
+          VPS_HOST="$(printf '%s' "$VPS_HOST" | tr -d '[:space:]')"
+          VPS_USER="$(printf '%s' "$VPS_USER" | tr -d '[:space:]')"
+          VPS_PORT="$(printf '%s' "$VPS_PORT" | tr -d '[:space:]')"
+
+          # Coleta chaves do host (com retry curto para oscilação de rede)
+          SCANNED="$SSH_DIR/scanned_keys"
+          for attempt in 1 2 3; do
+            if ssh-keyscan -T 20 -p "$VPS_PORT" -t ed25519,ecdsa,rsa "$VPS_HOST" > "$SCANNED" 2> "$SSH_DIR/keyscan.err" && [ -s "$SCANNED" ]; then
+              break
+            fi
+            echo "Tentativa ${attempt} de ssh-keyscan sem retorno; aguardando 5s..."
+            sleep 5
+          done
+
+          if [ ! -s "$SCANNED" ]; then
+            echo "::error::ssh-keyscan não retornou nenhuma chave de host de ${VPS_HOST}:${VPS_PORT}."
+            cat "$SSH_DIR/keyscan.err" || true
+            exit 1
+          fi
+
           MATCHED=""
+          SEEN_FPS=""
           while IFS= read -r line; do
             [ -z "$line" ] && continue
             [[ "$line" == \#* ]] && continue
-            FP="$(printf '%s\n' "$line" | ssh-keygen -lf - | awk '{print $2}')"
+            FP_INFO="$(printf '%s\n' "$line" | ssh-keygen -lf - 2>/dev/null || true)"
+            FP="$(printf '%s\n' "$FP_INFO" | awk '{print $2}')"
+            [ -z "$FP" ] && continue
+            SEEN_FPS="${SEEN_FPS} ${FP}"
             if [ "$FP" = "$VPS_FINGERPRINT" ]; then
               MATCHED="$line"
               break
             fi
-          done < <(ssh-keyscan -T 15 -p "$VPS_PORT" -t ed25519,ecdsa "$VPS_HOST" 2>/dev/null)
+          done < "$SCANNED"
 
           if [ -z "$MATCHED" ]; then
-            echo "::error::Nenhuma chave de host retornada por ${VPS_HOST}:${VPS_PORT} correspondeu ao VPS_HOST_FINGERPRINT."
+            echo "::error::Nenhuma chave de host retornada por ${VPS_HOST}:${VPS_PORT} correspondeu ao VPS_HOST_FINGERPRINT. Encontradas:${SEEN_FPS}"
             exit 1
           fi
 
