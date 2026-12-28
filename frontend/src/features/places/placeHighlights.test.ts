@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   HOME_SECTION_LIMIT,
   selectIndicated,
+  selectNightlife,
+  selectOutdoor,
   selectTopRated,
 } from '@/features/places/placeHighlights'
 import { listPlaces } from '@/features/places/places'
@@ -26,5 +28,14 @@ describe('destaques da Home', () => {
 
     expect(results).toEqual(selectIndicated(places).filter((place) => place.avaliacao.total > 0))
     expect(results.length).toBeGreaterThan(0)
+  })
+
+  it('os filtros temáticos trazem os mesmos itens e a mesma ordem das seções', () => {
+    expect(searchPlaces(places, { ...emptySearchFilters, noturna: true })).toEqual(
+      selectNightlife(places),
+    )
+    expect(searchPlaces(places, { ...emptySearchFilters, arlivre: true })).toEqual(
+      selectOutdoor(places),
+    )
   })
 })

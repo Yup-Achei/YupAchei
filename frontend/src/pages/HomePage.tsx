@@ -13,14 +13,13 @@ import {
 } from '@/features/categories/categoryIcons'
 import { EventCard } from '@/features/events/components/EventCard'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
-import { type Place } from '@/features/places/places'
 import {
-  byRatingDesc,
   HOME_SECTION_LIMIT,
   selectIndicated,
+  selectNightlife,
+  selectOutdoor,
   selectTopRated,
 } from '@/features/places/placeHighlights'
-import { emptySearchFilters, toSearchParams } from '@/features/places/placeSearch'
 import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
@@ -35,47 +34,7 @@ import { fetchCategories } from '@/services/categoriesService'
 /** Locais por página do feed (múltiplo de 6 para fechar as grades de 1, 2 e 3 colunas). */
 const PLACES_PAGE_SIZE = 6
 
-const THEMED_LIMIT = 4
 const EVENTS_LIMIT = 4
-
-/** Categorias e tags de vida noturna (não há categoria "festas" para locais nos mocks). */
-const NIGHTLIFE_CATEGORY_IDS = ['bares']
-const NIGHTLIFE_TAG_IDS = ['musica-ao-vivo']
-/** Lazer ao ar livre: passeios e esportes com a tag "ar-livre". */
-const OUTDOOR_CATEGORY_IDS = ['passeios', 'esportes']
-const OUTDOOR_TAG_ID = 'ar-livre'
-
-/** "Ver todos" das seções temáticas: a Busca abre com estes filtros marcados (KAN-70). */
-const nightlifeSearch = `/busca?${toSearchParams({
-  ...emptySearchFilters,
-  categorias: ['bares', 'restaurantes'],
-  periodo: 'noite',
-})}`
-const outdoorSearch = `/busca?${toSearchParams({
-  ...emptySearchFilters,
-  categorias: ['passeios', 'cultura', 'esportes'],
-})}`
-
-function selectNightlife(places: readonly Place[]) {
-  return places
-    .filter(
-      (place) =>
-        NIGHTLIFE_CATEGORY_IDS.includes(place.categoriaId) ||
-        place.tags.some((tag) => NIGHTLIFE_TAG_IDS.includes(tag)),
-    )
-    .slice(0, THEMED_LIMIT)
-}
-
-function selectOutdoor(places: readonly Place[]) {
-  return places
-    .filter(
-      (place) =>
-        OUTDOOR_CATEGORY_IDS.includes(place.categoriaId) &&
-        place.tags.includes(OUTDOOR_TAG_ID),
-    )
-    .sort(byRatingDesc)
-    .slice(0, THEMED_LIMIT)
-}
 
 export function HomePage() {
   useDocumentTitle()
@@ -108,8 +67,8 @@ export function HomePage() {
 
   const featured = selectIndicated(places).slice(0, HOME_SECTION_LIMIT)
   const topRated = selectTopRated(places).slice(0, HOME_SECTION_LIMIT)
-  const nightlife = selectNightlife(places)
-  const outdoor = selectOutdoor(places)
+  const nightlife = selectNightlife(places).slice(0, HOME_SECTION_LIMIT)
+  const outdoor = selectOutdoor(places).slice(0, HOME_SECTION_LIMIT)
   // Já vêm sem os encerrados e do mais próximo ao mais distante.
   const upcomingEvents = events.slice(0, EVENTS_LIMIT)
 
@@ -232,7 +191,7 @@ export function HomePage() {
       {nightlife.length > 0 && (
         <HorizontalScrollSection
           title="Vida Noturna"
-          linkTo={nightlifeSearch}
+          linkTo="/busca?noturna=1"
           linkLabel="Ver todos"
           columns={4}
         >
@@ -247,7 +206,7 @@ export function HomePage() {
       {outdoor.length > 0 && (
         <HorizontalScrollSection
           title="Passeios ao ar livre"
-          linkTo={outdoorSearch}
+          linkTo="/busca?arlivre=1"
           linkLabel="Ver todos"
           columns={4}
         >

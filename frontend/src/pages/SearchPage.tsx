@@ -106,6 +106,16 @@ export function SearchPage() {
               checked={filters.avaliados}
               onChange={() => changeFilters({ ...filters, avaliados: !filters.avaliados })}
             />
+            <FilterCheckbox
+              label="Vida Noturna"
+              checked={filters.noturna}
+              onChange={() => changeFilters({ ...filters, noturna: !filters.noturna })}
+            />
+            <FilterCheckbox
+              label="Passeios ao ar livre"
+              checked={filters.arlivre}
+              onChange={() => changeFilters({ ...filters, arlivre: !filters.arlivre })}
+            />
           </FilterGroup>
 
           <FilterGroup title="Categorias" icon={Tag}>

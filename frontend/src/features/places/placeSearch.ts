@@ -6,6 +6,8 @@ import {
 } from '@/features/places/openingStatus'
 import {
   selectIndicated,
+  selectNightlife,
+  selectOutdoor,
   selectRated,
   selectTopRated,
 } from '@/features/places/placeHighlights'
@@ -24,9 +26,11 @@ export const periods = [
 export type Period = (typeof periods)[number]['id']
 
 export interface PlaceSearchFilters {
-  /** Destaques da Home. Quando marcados, a lista segue a ordem por nota. */
+  /** Destaques da Home. Usam a mesma regra das seções, sem o limite de cards. */
   indicacao: boolean
   avaliados: boolean
+  noturna: boolean
+  arlivre: boolean
   /** Texto livre comparado ao nome e ao bairro, sem diferenciar acentos. */
   q: string
   /** Categorias aceitas; vazio aceita todas. */
@@ -42,6 +46,8 @@ export interface PlaceSearchFilters {
 export const emptySearchFilters: PlaceSearchFilters = {
   indicacao: false,
   avaliados: false,
+  noturna: false,
+  arlivre: false,
   q: '',
   categorias: [],
   bairro: '',
@@ -71,13 +77,20 @@ function opensDuring(place: Place, periodId: Period): boolean {
 
 /** Conjunto e ordem definidos pelos destaques, antes dos demais filtros. */
 function highlightPool(places: readonly Place[], filters: PlaceSearchFilters): readonly Place[] {
+  let pool = places
+
   if (filters.indicacao) {
-    const indicated = selectIndicated(places)
+    pool = selectIndicated(places)
     // Com os dois marcados, sobram as indicações avaliadas.
-    return filters.avaliados ? selectRated(indicated) : indicated
+    if (filters.avaliados) pool = selectRated(pool)
+  } else if (filters.avaliados) {
+    pool = selectTopRated(places)
   }
 
-  return filters.avaliados ? selectTopRated(places) : places
+  if (filters.noturna) pool = selectNightlife(pool)
+  if (filters.arlivre) pool = selectOutdoor(pool)
+
+  return pool
 }
 
 export function searchPlaces(
@@ -110,6 +123,8 @@ export function parseSearchParams(params: URLSearchParams): PlaceSearchFilters {
   return {
     indicacao: params.get('indicacao') === '1',
     avaliados: params.get('avaliados') === '1',
+    noturna: params.get('noturna') === '1',
+    arlivre: params.get('arlivre') === '1',
     q: params.get('q') ?? '',
     categorias: params.getAll('categoria').filter((id) => categoryIds.includes(id)),
     bairro: params.get('bairro') ?? '',
@@ -125,6 +140,8 @@ export function toSearchParams(filters: PlaceSearchFilters): URLSearchParams {
 
   if (filters.indicacao) params.set('indicacao', '1')
   if (filters.avaliados) params.set('avaliados', '1')
+  if (filters.noturna) params.set('noturna', '1')
+  if (filters.arlivre) params.set('arlivre', '1')
   if (filters.q) params.set('q', filters.q)
   for (const categoria of filters.categorias) params.append('categoria', categoria)
   if (filters.bairro) params.set('bairro', filters.bairro)

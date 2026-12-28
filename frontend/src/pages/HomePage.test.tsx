@@ -170,13 +170,13 @@ describe('HomePage', () => {
     expect(nightlife.getByRole('link', { name: 'Mirante Canoa Quebrada' })).toBeInTheDocument()
     expect(nightlife.getByRole('link', { name: 'Ver todos: Vida Noturna' })).toHaveAttribute(
       'href',
-      '/busca?categoria=bares&categoria=restaurantes&periodo=noite',
+      '/busca?noturna=1',
     )
 
     const outdoor = within(screen.getByRole('region', { name: 'Passeios ao ar livre' }))
     expect(outdoor.getByRole('link', { name: 'Ver todos: Passeios ao ar livre' })).toHaveAttribute(
       'href',
-      '/busca?categoria=passeios&categoria=cultura&categoria=esportes',
+      '/busca?arlivre=1',
     )
     expect(
       outdoor.queryByRole('link', { name: 'Mirante Canoa Quebrada' }),

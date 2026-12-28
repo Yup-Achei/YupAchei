@@ -105,6 +105,8 @@ describe('filtros na URL', () => {
   const filled: PlaceSearchFilters = {
     indicacao: true,
     avaliados: true,
+    noturna: true,
+    arlivre: true,
     q: 'café',
     categorias: ['bares', 'cultura'],
     bairro: 'Centro',
