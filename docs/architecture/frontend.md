@@ -111,3 +111,8 @@ Todas as telas subsequentes (Detalhe do Local, Mapa/Busca, Filtros, Eventos) dev
 - **Abas** `Todos` / `Locais` / `Eventos` quando a categoria tem os dois tipos.
 - Locais em `PlaceCard` com feed de 6 em 6 (`useInfiniteList`); eventos em `EventCard` (categoria, preço, bairro, data e hora).
 - Sem resultado, mostra aviso com `Limpar filtros`; slug inexistente mostra `Categoria não encontrada`.
+
+#### Destaques na Busca (`/busca`, KAN-70)
+- O "Ver mais" e o "Ver todos" da Home abrem a Busca com um filtro marcado: `?indicacao=1`, `?avaliados=1`, `?noturna=1` ou `?arlivre=1`. O link só aparece quando a lista completa tem mais itens que os cards da seção; "Descubra" não tem link, porque a própria Home já lista todos os locais.
+- Home e Busca usam as mesmas regras (`features/places/placeHighlights.ts`): mesmos itens e mesma ordem, sem o limite de quatro cards. Marcar mais de um destaque mostra só o que atende a todos.
+- Vida noturna é a categoria `bares` ou a tag `musica-ao-vivo`; ao ar livre são `passeios` e `esportes` com a tag `ar-livre`.

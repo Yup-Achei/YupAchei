@@ -27,7 +27,6 @@ import heroImage from '@/assets/hero-restaurante.jpg'
 import {
   HorizontalScrollItem,
   HorizontalScrollSection,
-  SeeMoreLink,
 } from '@/pages/home/HorizontalScrollSection'
 import { fetchCategories } from '@/services/categoriesService'
 
@@ -35,6 +34,11 @@ import { fetchCategories } from '@/services/categoriesService'
 const PLACES_PAGE_SIZE = 6
 
 const EVENTS_LIMIT = 4
+
+/** O "Ver mais" só existe quando a lista completa tem mais itens que os cards da seção. */
+function linkWhenThereIsMore(total: number, shown: number, to: string) {
+  return total > shown ? to : undefined
+}
 
 export function HomePage() {
   useDocumentTitle()
@@ -65,10 +69,14 @@ export function HomePage() {
     sentinelRef,
   } = useInfiniteList(places, PLACES_PAGE_SIZE)
 
-  const featured = selectIndicated(places).slice(0, HOME_SECTION_LIMIT)
-  const topRated = selectTopRated(places).slice(0, HOME_SECTION_LIMIT)
-  const nightlife = selectNightlife(places).slice(0, HOME_SECTION_LIMIT)
-  const outdoor = selectOutdoor(places).slice(0, HOME_SECTION_LIMIT)
+  const allFeatured = selectIndicated(places)
+  const allTopRated = selectTopRated(places)
+  const allNightlife = selectNightlife(places)
+  const allOutdoor = selectOutdoor(places)
+  const featured = allFeatured.slice(0, HOME_SECTION_LIMIT)
+  const topRated = allTopRated.slice(0, HOME_SECTION_LIMIT)
+  const nightlife = allNightlife.slice(0, HOME_SECTION_LIMIT)
+  const outdoor = allOutdoor.slice(0, HOME_SECTION_LIMIT)
   // Já vêm sem os encerrados e do mais próximo ao mais distante.
   const upcomingEvents = events.slice(0, EVENTS_LIMIT)
 
@@ -150,7 +158,7 @@ export function HomePage() {
       {featured.length > 0 && (
         <HorizontalScrollSection
           title="Indicações do Yup Achei"
-          linkTo="/busca?indicacao=1"
+          linkTo={linkWhenThereIsMore(allFeatured.length, featured.length, '/busca?indicacao=1')}
           columns={4}
         >
           {featured.map((place) => (
@@ -162,7 +170,7 @@ export function HomePage() {
       )}
 
       {upcomingEvents.length > 0 && (
-        <HorizontalScrollSection title="Próximos eventos" linkTo="/eventos" columns={4}>
+        <HorizontalScrollSection title="Próximos eventos" linkTo={linkWhenThereIsMore(events.length, upcomingEvents.length, '/eventos')} columns={4}>
           {upcomingEvents.map((event) => (
             <HorizontalScrollItem key={event.id}>
               <EventCard event={event} places={places} />
@@ -174,7 +182,7 @@ export function HomePage() {
       {topRated.length > 0 && (
         <HorizontalScrollSection
           title="Melhores avaliados"
-          linkTo="/busca?avaliados=1"
+          linkTo={linkWhenThereIsMore(allTopRated.length, topRated.length, '/busca?avaliados=1')}
           columns={4}
         >
           {topRated.map((place) => (
@@ -191,7 +199,7 @@ export function HomePage() {
       {nightlife.length > 0 && (
         <HorizontalScrollSection
           title="Vida Noturna"
-          linkTo="/busca?noturna=1"
+          linkTo={linkWhenThereIsMore(allNightlife.length, nightlife.length, '/busca?noturna=1')}
           linkLabel="Ver todos"
           columns={4}
         >
@@ -206,7 +214,7 @@ export function HomePage() {
       {outdoor.length > 0 && (
         <HorizontalScrollSection
           title="Passeios ao ar livre"
-          linkTo="/busca?arlivre=1"
+          linkTo={linkWhenThereIsMore(allOutdoor.length, outdoor.length, '/busca?arlivre=1')}
           linkLabel="Ver todos"
           columns={4}
         >
@@ -222,7 +230,6 @@ export function HomePage() {
       <section aria-label="Descubra em Porto Velho" className="flex flex-col gap-3.5">
         <SectionHeader
           title="Descubra em Porto Velho"
-          aside={<SeeMoreLink to="/busca" label="Ver mais" ariaLabel="Ver mais locais" />}
         />
 
         <div className={cardGridClassName}>
