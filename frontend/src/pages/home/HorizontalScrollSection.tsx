@@ -17,7 +17,7 @@ interface SeeMoreLinkProps {
 }
 
 /** Link discreto "Ver mais ›" à direita do título da seção. */
-export function SeeMoreLink({ to, label, ariaLabel }: SeeMoreLinkProps) {
+function SeeMoreLink({ to, label, ariaLabel }: SeeMoreLinkProps) {
   return (
     <Link
       to={to}
@@ -32,7 +32,8 @@ export function SeeMoreLink({ to, label, ariaLabel }: SeeMoreLinkProps) {
 
 interface HorizontalScrollSectionProps {
   title: string
-  linkTo: string
+  /** Sem destino, a seção não mostra o link: não há nada além dos cards dela. */
+  linkTo?: string
   linkLabel?: string
   /** Colunas da grade a partir de md. Padrão: 4 colunas. */
   columns?: keyof typeof desktopColumns
@@ -54,7 +55,11 @@ export function HorizontalScrollSection({
     <section aria-label={title} className="flex flex-col gap-3.5">
       <SectionHeader
         title={title}
-        aside={<SeeMoreLink to={linkTo} label={linkLabel} ariaLabel={`${linkLabel}: ${title}`} />}
+        aside={
+          linkTo && (
+            <SeeMoreLink to={linkTo} label={linkLabel} ariaLabel={`${linkLabel}: ${title}`} />
+          )
+        }
       />
       <ul
         className={`scroll-brand flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth overscroll-x-contain pt-1 pb-4 [-webkit-overflow-scrolling:touch] sm:gap-4 md:grid md:snap-none md:gap-5 md:overflow-visible md:pb-0 ${desktopColumns[columns]}`}

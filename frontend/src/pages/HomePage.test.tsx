@@ -159,7 +159,7 @@ describe('HomePage', () => {
     expect(topRatedNames.some((name) => featuredNames.includes(name))).toBe(false)
   })
 
-  it('mostra as seções de baladas e de passeios ao ar livre com link para a categoria', () => {
+  it('mostra as seções de baladas e de passeios ao ar livre com link só quando há mais que os cards', () => {
     render(
       <MemoryRouter>
         <HomePage />
@@ -168,15 +168,15 @@ describe('HomePage', () => {
 
     const nightlife = within(screen.getByRole('region', { name: 'Vida Noturna' }))
     expect(nightlife.getByRole('link', { name: 'Mirante Canoa Quebrada' })).toBeInTheDocument()
-    expect(nightlife.getByRole('link', { name: 'Ver todos: Vida Noturna' })).toHaveAttribute(
-      'href',
-      '/categoria/bares',
-    )
+    // Só há um local de vida noturna no mock: o link abriria a mesma lista.
+    expect(
+      nightlife.queryByRole('link', { name: 'Ver todos: Vida Noturna' }),
+    ).not.toBeInTheDocument()
 
     const outdoor = within(screen.getByRole('region', { name: 'Passeios ao ar livre' }))
     expect(outdoor.getByRole('link', { name: 'Ver todos: Passeios ao ar livre' })).toHaveAttribute(
       'href',
-      '/categoria/passeios',
+      '/busca?arlivre=1',
     )
     expect(
       outdoor.queryByRole('link', { name: 'Mirante Canoa Quebrada' }),
@@ -223,5 +223,15 @@ describe('HomePage', () => {
     )
 
     expect(screen.queryByRole('region', { name: 'Próximos eventos' })).not.toBeInTheDocument()
+  })
+
+  it('não põe "Ver mais" em "Descubra", que já lista todos os locais', () => {
+    render(
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByRole('link', { name: 'Ver mais locais' })).not.toBeInTheDocument()
   })
 })

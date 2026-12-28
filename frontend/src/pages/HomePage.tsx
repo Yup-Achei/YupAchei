@@ -13,7 +13,13 @@ import {
 } from '@/features/categories/categoryIcons'
 import { EventCard } from '@/features/events/components/EventCard'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
-import { type Place } from '@/features/places/places'
+import {
+  HOME_SECTION_LIMIT,
+  selectIndicated,
+  selectNightlife,
+  selectOutdoor,
+  selectTopRated,
+} from '@/features/places/placeHighlights'
 import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
@@ -21,68 +27,17 @@ import { heroRestaurante } from '@/assets/heroRestaurante'
 import {
   HorizontalScrollItem,
   HorizontalScrollSection,
-  SeeMoreLink,
 } from '@/pages/home/HorizontalScrollSection'
 import { fetchCategories } from '@/services/categoriesService'
 
 /** Locais por página do feed (múltiplo de 6 para fechar as grades de 1, 2 e 3 colunas). */
 const PLACES_PAGE_SIZE = 6
 
-const FEATURED_LIMIT = 4
-const TOP_RATED_LIMIT = 4
-const THEMED_LIMIT = 4
 const EVENTS_LIMIT = 4
 
-/** Categorias e tags de vida noturna (não há categoria "festas" para locais nos mocks). */
-const NIGHTLIFE_CATEGORY_IDS = ['bares']
-const NIGHTLIFE_TAG_IDS = ['musica-ao-vivo']
-/** Lazer ao ar livre: passeios e esportes com a tag "ar-livre". */
-const OUTDOOR_CATEGORY_IDS = ['passeios', 'esportes']
-const OUTDOOR_TAG_ID = 'ar-livre'
-
-/** Ordena por nota média e, no empate, por número de avaliações. */
-function byRatingDesc(a: Place, b: Place) {
-  return (
-    b.avaliacao.media - a.avaliacao.media || b.avaliacao.total - a.avaliacao.total
-  )
-}
-
-/**
- * Indicações editoriais: locais patrocinados; sem patrocinados nos mocks,
- * usa os mais bem avaliados como curadoria.
- */
-function selectFeatured(places: readonly Place[]) {
-  const sponsored = places.filter((place) => place.patrocinado)
-  const pool = sponsored.length > 0 ? sponsored : places.filter((p) => p.avaliacao.total > 0)
-  return [...pool].sort(byRatingDesc).slice(0, FEATURED_LIMIT)
-}
-
-function selectTopRated(places: readonly Place[], excludeIds: Set<string>) {
-  return places
-    .filter((place) => place.avaliacao.total > 0 && !excludeIds.has(place.id))
-    .sort(byRatingDesc)
-    .slice(0, TOP_RATED_LIMIT)
-}
-
-function selectNightlife(places: readonly Place[]) {
-  return places
-    .filter(
-      (place) =>
-        NIGHTLIFE_CATEGORY_IDS.includes(place.categoriaId) ||
-        place.tags.some((tag) => NIGHTLIFE_TAG_IDS.includes(tag)),
-    )
-    .slice(0, THEMED_LIMIT)
-}
-
-function selectOutdoor(places: readonly Place[]) {
-  return places
-    .filter(
-      (place) =>
-        OUTDOOR_CATEGORY_IDS.includes(place.categoriaId) &&
-        place.tags.includes(OUTDOOR_TAG_ID),
-    )
-    .sort(byRatingDesc)
-    .slice(0, THEMED_LIMIT)
+/** O "Ver mais" só existe quando a lista completa tem mais itens que os cards da seção. */
+function linkWhenThereIsMore(total: number, shown: number, to: string) {
+  return total > shown ? to : undefined
 }
 
 export function HomePage() {
@@ -114,10 +69,14 @@ export function HomePage() {
     sentinelRef,
   } = useInfiniteList(places, PLACES_PAGE_SIZE)
 
-  const featured = selectFeatured(places)
-  const topRated = selectTopRated(places, new Set(featured.map((place) => place.id)))
-  const nightlife = selectNightlife(places)
-  const outdoor = selectOutdoor(places)
+  const allFeatured = selectIndicated(places)
+  const allTopRated = selectTopRated(places)
+  const allNightlife = selectNightlife(places)
+  const allOutdoor = selectOutdoor(places)
+  const featured = allFeatured.slice(0, HOME_SECTION_LIMIT)
+  const topRated = allTopRated.slice(0, HOME_SECTION_LIMIT)
+  const nightlife = allNightlife.slice(0, HOME_SECTION_LIMIT)
+  const outdoor = allOutdoor.slice(0, HOME_SECTION_LIMIT)
   // Já vêm sem os encerrados e do mais próximo ao mais distante.
   const upcomingEvents = events.slice(0, EVENTS_LIMIT)
 
@@ -201,7 +160,7 @@ export function HomePage() {
       {featured.length > 0 && (
         <HorizontalScrollSection
           title="Indicações do Yup Achei"
-          linkTo="/busca"
+          linkTo={linkWhenThereIsMore(allFeatured.length, featured.length, '/busca?indicacao=1')}
           columns={4}
         >
           {featured.map((place) => (
@@ -213,7 +172,7 @@ export function HomePage() {
       )}
 
       {upcomingEvents.length > 0 && (
-        <HorizontalScrollSection title="Próximos eventos" linkTo="/eventos" columns={4}>
+        <HorizontalScrollSection title="Próximos eventos" linkTo={linkWhenThereIsMore(events.length, upcomingEvents.length, '/eventos')} columns={4}>
           {upcomingEvents.map((event) => (
             <HorizontalScrollItem key={event.id}>
               <EventCard event={event} places={places} />
@@ -225,7 +184,7 @@ export function HomePage() {
       {topRated.length > 0 && (
         <HorizontalScrollSection
           title="Melhores avaliados"
-          linkTo="/busca"
+          linkTo={linkWhenThereIsMore(allTopRated.length, topRated.length, '/busca?avaliados=1')}
           columns={4}
         >
           {topRated.map((place) => (
@@ -242,7 +201,7 @@ export function HomePage() {
       {nightlife.length > 0 && (
         <HorizontalScrollSection
           title="Vida Noturna"
-          linkTo={`/categoria/${NIGHTLIFE_CATEGORY_IDS[0]}`}
+          linkTo={linkWhenThereIsMore(allNightlife.length, nightlife.length, '/busca?noturna=1')}
           linkLabel="Ver todos"
           columns={4}
         >
@@ -257,7 +216,7 @@ export function HomePage() {
       {outdoor.length > 0 && (
         <HorizontalScrollSection
           title="Passeios ao ar livre"
-          linkTo={`/categoria/${OUTDOOR_CATEGORY_IDS[0]}`}
+          linkTo={linkWhenThereIsMore(allOutdoor.length, outdoor.length, '/busca?arlivre=1')}
           linkLabel="Ver todos"
           columns={4}
         >
@@ -273,7 +232,6 @@ export function HomePage() {
       <section aria-label="Descubra em Porto Velho" className="flex flex-col gap-3.5">
         <SectionHeader
           title="Descubra em Porto Velho"
-          aside={<SeeMoreLink to="/busca" label="Ver mais" ariaLabel="Ver mais locais" />}
         />
 
         <div className={cardGridClassName}>

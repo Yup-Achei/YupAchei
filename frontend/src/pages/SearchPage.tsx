@@ -1,4 +1,4 @@
-import { Clock, MapPin, Search, SearchX, SlidersHorizontal, Tag, Wallet } from 'lucide-react'
+import { Clock, MapPin, Search, SearchX, SlidersHorizontal, Star, Tag, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 
@@ -97,6 +97,29 @@ export function SearchPage() {
           onClear={clearFilters}
           defaultOpen={openFilters}
         >
+          <FilterGroup title="Destaques" icon={Star}>
+            <FilterCheckbox
+              label="Indicações do Yup Achei"
+              checked={filters.indicacao}
+              onChange={() => changeFilters({ ...filters, indicacao: !filters.indicacao })}
+            />
+            <FilterCheckbox
+              label="Melhores avaliados"
+              checked={filters.avaliados}
+              onChange={() => changeFilters({ ...filters, avaliados: !filters.avaliados })}
+            />
+            <FilterCheckbox
+              label="Vida Noturna"
+              checked={filters.noturna}
+              onChange={() => changeFilters({ ...filters, noturna: !filters.noturna })}
+            />
+            <FilterCheckbox
+              label="Passeios ao ar livre"
+              checked={filters.arlivre}
+              onChange={() => changeFilters({ ...filters, arlivre: !filters.arlivre })}
+            />
+          </FilterGroup>
+
           <FilterGroup title="Categorias" icon={Tag}>
             <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-1">
               {listCategories('local').map((category) => (
