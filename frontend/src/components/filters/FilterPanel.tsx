@@ -74,7 +74,8 @@ interface FilterGroupProps {
 export function FilterGroup({ title, icon: Icon, children }: FilterGroupProps) {
   return (
     <fieldset className="flex flex-col gap-2.5 border-t border-gray-100 pt-4 first-of-type:border-t-0 first-of-type:pt-0">
-      <legend className="mb-2.5 flex items-center gap-1.5 text-sm font-bold text-gray-900">
+      {/* Flutuar tira o legend de cima da borda do fieldset: a linha fica acima do grupo, inteira. */}
+      <legend className="float-left flex w-full items-center gap-1.5 text-sm font-bold text-gray-900">
         <Icon className="size-4 text-brand" aria-hidden="true" />
         {title}
       </legend>

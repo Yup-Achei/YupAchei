@@ -159,7 +159,7 @@ describe('HomePage', () => {
     expect(topRatedNames.some((name) => featuredNames.includes(name))).toBe(false)
   })
 
-  it('mostra as seções de baladas e de passeios ao ar livre com link para a categoria', () => {
+  it('mostra as seções de baladas e de passeios ao ar livre com link para a busca filtrada', () => {
     render(
       <MemoryRouter>
         <HomePage />
@@ -170,13 +170,13 @@ describe('HomePage', () => {
     expect(nightlife.getByRole('link', { name: 'Mirante Canoa Quebrada' })).toBeInTheDocument()
     expect(nightlife.getByRole('link', { name: 'Ver todos: Vida Noturna' })).toHaveAttribute(
       'href',
-      '/categoria/bares',
+      '/busca?categoria=bares&categoria=restaurantes&periodo=noite',
     )
 
     const outdoor = within(screen.getByRole('region', { name: 'Passeios ao ar livre' }))
     expect(outdoor.getByRole('link', { name: 'Ver todos: Passeios ao ar livre' })).toHaveAttribute(
       'href',
-      '/categoria/passeios',
+      '/busca?categoria=passeios&categoria=cultura&categoria=esportes',
     )
     expect(
       outdoor.queryByRole('link', { name: 'Mirante Canoa Quebrada' }),

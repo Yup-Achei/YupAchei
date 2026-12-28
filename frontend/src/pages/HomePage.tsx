@@ -14,6 +14,13 @@ import {
 import { EventCard } from '@/features/events/components/EventCard'
 import { PlaceCard } from '@/features/places/components/PlaceCard'
 import { type Place } from '@/features/places/places'
+import {
+  byRatingDesc,
+  HOME_SECTION_LIMIT,
+  selectIndicated,
+  selectTopRated,
+} from '@/features/places/placeHighlights'
+import { emptySearchFilters, toSearchParams } from '@/features/places/placeSearch'
 import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
@@ -28,8 +35,6 @@ import { fetchCategories } from '@/services/categoriesService'
 /** Locais por página do feed (múltiplo de 6 para fechar as grades de 1, 2 e 3 colunas). */
 const PLACES_PAGE_SIZE = 6
 
-const FEATURED_LIMIT = 4
-const TOP_RATED_LIMIT = 4
 const THEMED_LIMIT = 4
 const EVENTS_LIMIT = 4
 
@@ -40,29 +45,16 @@ const NIGHTLIFE_TAG_IDS = ['musica-ao-vivo']
 const OUTDOOR_CATEGORY_IDS = ['passeios', 'esportes']
 const OUTDOOR_TAG_ID = 'ar-livre'
 
-/** Ordena por nota média e, no empate, por número de avaliações. */
-function byRatingDesc(a: Place, b: Place) {
-  return (
-    b.avaliacao.media - a.avaliacao.media || b.avaliacao.total - a.avaliacao.total
-  )
-}
-
-/**
- * Indicações editoriais: locais patrocinados; sem patrocinados nos mocks,
- * usa os mais bem avaliados como curadoria.
- */
-function selectFeatured(places: readonly Place[]) {
-  const sponsored = places.filter((place) => place.patrocinado)
-  const pool = sponsored.length > 0 ? sponsored : places.filter((p) => p.avaliacao.total > 0)
-  return [...pool].sort(byRatingDesc).slice(0, FEATURED_LIMIT)
-}
-
-function selectTopRated(places: readonly Place[], excludeIds: Set<string>) {
-  return places
-    .filter((place) => place.avaliacao.total > 0 && !excludeIds.has(place.id))
-    .sort(byRatingDesc)
-    .slice(0, TOP_RATED_LIMIT)
-}
+/** "Ver todos" das seções temáticas: a Busca abre com estes filtros marcados (KAN-70). */
+const nightlifeSearch = `/busca?${toSearchParams({
+  ...emptySearchFilters,
+  categorias: ['bares', 'restaurantes'],
+  periodo: 'noite',
+})}`
+const outdoorSearch = `/busca?${toSearchParams({
+  ...emptySearchFilters,
+  categorias: ['passeios', 'cultura', 'esportes'],
+})}`
 
 function selectNightlife(places: readonly Place[]) {
   return places
@@ -114,8 +106,8 @@ export function HomePage() {
     sentinelRef,
   } = useInfiniteList(places, PLACES_PAGE_SIZE)
 
-  const featured = selectFeatured(places)
-  const topRated = selectTopRated(places, new Set(featured.map((place) => place.id)))
+  const featured = selectIndicated(places).slice(0, HOME_SECTION_LIMIT)
+  const topRated = selectTopRated(places).slice(0, HOME_SECTION_LIMIT)
   const nightlife = selectNightlife(places)
   const outdoor = selectOutdoor(places)
   // Já vêm sem os encerrados e do mais próximo ao mais distante.
@@ -199,7 +191,7 @@ export function HomePage() {
       {featured.length > 0 && (
         <HorizontalScrollSection
           title="Indicações do Yup Achei"
-          linkTo="/busca"
+          linkTo="/busca?indicacao=1"
           columns={4}
         >
           {featured.map((place) => (
@@ -223,7 +215,7 @@ export function HomePage() {
       {topRated.length > 0 && (
         <HorizontalScrollSection
           title="Melhores avaliados"
-          linkTo="/busca"
+          linkTo="/busca?avaliados=1"
           columns={4}
         >
           {topRated.map((place) => (
@@ -240,7 +232,7 @@ export function HomePage() {
       {nightlife.length > 0 && (
         <HorizontalScrollSection
           title="Vida Noturna"
-          linkTo={`/categoria/${NIGHTLIFE_CATEGORY_IDS[0]}`}
+          linkTo={nightlifeSearch}
           linkLabel="Ver todos"
           columns={4}
         >
@@ -255,7 +247,7 @@ export function HomePage() {
       {outdoor.length > 0 && (
         <HorizontalScrollSection
           title="Passeios ao ar livre"
-          linkTo={`/categoria/${OUTDOOR_CATEGORY_IDS[0]}`}
+          linkTo={outdoorSearch}
           linkLabel="Ver todos"
           columns={4}
         >

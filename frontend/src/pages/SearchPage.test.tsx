@@ -131,4 +131,25 @@ describe('SearchPage', () => {
       'true',
     )
   })
+
+  it('chega da Home com o destaque marcado e permite desmarcar', () => {
+    const router = renderAt('/busca?indicacao=1')
+    const checkbox = screen.getByRole('checkbox', { name: 'Indicações do Yup Achei' })
+
+    expect(checkbox).toBeChecked()
+    expect(resultNames().length).toBeLessThan(17)
+
+    fireEvent.click(checkbox)
+
+    expect(router.state.location.search).toBe('')
+    expect(screen.getByText('17 locais')).toBeInTheDocument()
+  })
+
+  it('mantém o destaque ao filtrar por texto', () => {
+    const router = renderAt('/busca?avaliados=1')
+
+    fireEvent.change(searchField(), { target: { value: 'centro' } })
+
+    expect(router.state.location.search).toBe('?avaliados=1&q=centro')
+  })
 })

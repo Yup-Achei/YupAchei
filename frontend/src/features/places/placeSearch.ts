@@ -4,6 +4,11 @@ import {
   getPlaceOpenStatus,
   parseTimeToMinutes,
 } from '@/features/places/openingStatus'
+import {
+  selectIndicated,
+  selectRated,
+  selectTopRated,
+} from '@/features/places/placeHighlights'
 import type { Place } from '@/features/places/places'
 import { normalizeText } from '@/lib/normalizeText'
 
@@ -19,6 +24,9 @@ export const periods = [
 export type Period = (typeof periods)[number]['id']
 
 export interface PlaceSearchFilters {
+  /** Destaques da Home. Quando marcados, a lista segue a ordem por nota. */
+  indicacao: boolean
+  avaliados: boolean
   /** Texto livre comparado ao nome e ao bairro, sem diferenciar acentos. */
   q: string
   /** Categorias aceitas; vazio aceita todas. */
@@ -32,6 +40,8 @@ export interface PlaceSearchFilters {
 }
 
 export const emptySearchFilters: PlaceSearchFilters = {
+  indicacao: false,
+  avaliados: false,
   q: '',
   categorias: [],
   bairro: '',
@@ -59,6 +69,17 @@ function opensDuring(place: Place, periodId: Period): boolean {
   })
 }
 
+/** Conjunto e ordem definidos pelos destaques, antes dos demais filtros. */
+function highlightPool(places: readonly Place[], filters: PlaceSearchFilters): readonly Place[] {
+  if (filters.indicacao) {
+    const indicated = selectIndicated(places)
+    // Com os dois marcados, sobram as indicações avaliadas.
+    return filters.avaliados ? selectRated(indicated) : indicated
+  }
+
+  return filters.avaliados ? selectTopRated(places) : places
+}
+
 export function searchPlaces(
   places: readonly Place[],
   filters: PlaceSearchFilters,
@@ -66,7 +87,7 @@ export function searchPlaces(
 ): readonly Place[] {
   const query = normalizeText(filters.q)
 
-  return places.filter(
+  return highlightPool(places, filters).filter(
     (place) =>
       (!query ||
         [place.nome, place.endereco.bairro ?? ''].some((text) =>
@@ -87,6 +108,8 @@ export function parseSearchParams(params: URLSearchParams): PlaceSearchFilters {
   const price = params.get('preco')
 
   return {
+    indicacao: params.get('indicacao') === '1',
+    avaliados: params.get('avaliados') === '1',
     q: params.get('q') ?? '',
     categorias: params.getAll('categoria').filter((id) => categoryIds.includes(id)),
     bairro: params.get('bairro') ?? '',
@@ -100,6 +123,8 @@ export function parseSearchParams(params: URLSearchParams): PlaceSearchFilters {
 export function toSearchParams(filters: PlaceSearchFilters): URLSearchParams {
   const params = new URLSearchParams()
 
+  if (filters.indicacao) params.set('indicacao', '1')
+  if (filters.avaliados) params.set('avaliados', '1')
   if (filters.q) params.set('q', filters.q)
   for (const categoria of filters.categorias) params.append('categoria', categoria)
   if (filters.bairro) params.set('bairro', filters.bairro)
