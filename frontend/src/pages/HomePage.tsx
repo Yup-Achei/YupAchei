@@ -17,7 +17,7 @@ import { type Place } from '@/features/places/places'
 import { useEvents, usePlaces } from '@/hooks/useCatalog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useInfiniteList } from '@/hooks/useInfiniteList'
-import heroImage from '@/assets/hero-restaurante.jpg'
+import { heroRestaurante } from '@/assets/heroRestaurante'
 import {
   HorizontalScrollItem,
   HorizontalScrollSection,
@@ -126,7 +126,9 @@ export function HomePage() {
       <PageHero
         title="O que você procura hoje?"
         subtitle="Descubra lugares, festas e eventos em Porto Velho."
-        image={heroImage}
+        image={heroRestaurante.src}
+        imageSrcSet={heroRestaurante.srcSet}
+        tone="brand"
         size="lg"
       >
         <form
