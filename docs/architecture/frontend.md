@@ -61,7 +61,7 @@ Todas as telas subsequentes (Detalhe do Local, Mapa/Busca, Filtros, Eventos) dev
 
 ### 2.5. Hero Banner (`HomePage.tsx`)
 - Container `rounded-3xl`, altura mínima `min-h-[200px] sm:min-h-[240px]`, alinhamento na base (`flex flex-col justify-end`), paddings calibrados (`px-3.5 pt-20 pb-2.5 sm:px-5 sm:pb-4`); altura, textos e busca crescem em `md` e `lg`.
-- Imagem de fundo (`src/assets/hero-restaurante.jpg`) com overlay em degradê vertical (`bg-linear-to-t from-slate-950/90 via-slate-950/45 to-slate-950/5`).
+- Imagem de fundo (`src/assets/heroRestaurante.ts`: WebP em 768px e 1376px, escolhido pelo navegador com `srcSet`) com overlay em degradê vertical (`PageHero` com `tone="brand"` e `size="lg"`, o mesmo tom e altura do banner da Busca).
 - Barra de busca interna em formato pílula (`h-10 rounded-full bg-white pr-3 pl-4 shadow-md`), com ícone `Search` à esquerda e link `SlidersHorizontal` limpo à direita.
 
 ### 2.6. Carrossel de Categorias e Barra de Scroll Customizada

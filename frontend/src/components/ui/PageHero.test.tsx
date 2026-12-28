@@ -17,6 +17,21 @@ describe('PageHero', () => {
     expect(container.querySelector('img')).toHaveAttribute('src', '/foto.jpg')
   })
 
+  it('oferece versões da imagem por largura de tela', () => {
+    const { container } = render(
+      <PageHero
+        title="Agenda"
+        subtitle="Próximos rolês"
+        image="/foto-grande.webp"
+        imageSrcSet="/foto-pequena.webp 768w, /foto-grande.webp 1376w"
+      />,
+    )
+
+    const image = container.querySelector('img')
+    expect(image).toHaveAttribute('srcset', '/foto-pequena.webp 768w, /foto-grande.webp 1376w')
+    expect(image).toHaveAttribute('sizes', '100vw')
+  })
+
   it('sem imagem, fica só o fundo', () => {
     const { container } = render(<PageHero title="Agenda" subtitle="Próximos rolês" />)
 

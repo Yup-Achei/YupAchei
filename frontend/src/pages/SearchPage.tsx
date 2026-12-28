@@ -2,7 +2,7 @@ import { Clock, MapPin, Search, SearchX, SlidersHorizontal, Tag, Wallet } from '
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 
-import heroImage from '@/assets/hero-restaurante.jpg'
+import { heroRestaurante } from '@/assets/heroRestaurante'
 import { FilterCheckbox, FilterGroup, FilterPanel } from '@/components/filters/FilterPanel'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { LoadMoreIndicator } from '@/components/ui/LoadMoreIndicator'
@@ -72,8 +72,10 @@ export function SearchPage() {
       <PageHero
         title="Descubra novos lugares"
         subtitle="Restaurantes, bares, cafés e passeios em Porto Velho."
-        image={heroImage}
+        image={heroRestaurante.src}
+        imageSrcSet={heroRestaurante.srcSet}
         tone="brand"
+        size="lg"
       >
         <label className="mt-3.5 flex h-10 items-center gap-2 rounded-full bg-white px-4 shadow-md focus-within:ring-2 focus-within:ring-brand/40 md:mt-5 md:h-12 md:max-w-xl md:px-5 lg:max-w-2xl">
           <Search className="size-4 shrink-0 text-gray-400 sm:size-5" aria-hidden="true" />

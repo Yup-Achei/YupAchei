@@ -7,9 +7,11 @@ interface PageHeroProps {
   subtitle: string
   /** Foto de fundo (decorativa). Sem ela, fica só o fundo de cor. */
   image?: string
-  /** `neutral` escurece em cinza (Home); `brand` em roxo (Eventos). */
+  /** Versões da foto por largura; o navegador escolhe conforme a tela. */
+  imageSrcSet?: string
+  /** `neutral` escurece em cinza; `brand` em roxo (Home, Busca e Eventos). */
   tone?: 'neutral' | 'brand'
-  /** `lg` é o hero da Home, mais alto; `md` o das demais telas. */
+  /** `lg` é o mais alto (Home e Busca); `md` o das demais telas. */
   size?: 'md' | 'lg'
   /** Conteúdo abaixo do subtítulo, como o campo de busca. */
   children?: ReactNode
@@ -36,6 +38,7 @@ export function PageHero({
   title,
   subtitle,
   image,
+  imageSrcSet,
   tone = 'neutral',
   size = 'md',
   children,
@@ -48,6 +51,8 @@ export function PageHero({
     >
       {image && (
         <FadeInImage
+          srcSet={imageSrcSet}
+          sizes={imageSrcSet ? '100vw' : undefined}
           src={image}
           alt=""
           aria-hidden="true"
